@@ -35,13 +35,22 @@ test('draws five spine nodes, shorter arcs, warning-colored capsules and clips t
   const calls:{name:string;args:number[];fill:string;stroke:string}[]=[]
   const ctx=new Proxy({fillStyle:'',strokeStyle:''},{get(obj,k){return k in obj?Reflect.get(obj,k):(...args:number[])=>calls.push({name:String(k),args,fill:obj.fillStyle,stroke:obj.strokeStyle})}}) as unknown as CanvasRenderingContext2D
   const shot=contain(layout('portrait').stage,1920,1080),draw=createOverlay(shot,[],0,true,false,palette)
-  draw(ctx,frame(),0,undefined,[{joint:'膝 / 髋',level:'warning'} as MotionAlert])
+  const measured={...frame(),spineCalibrated:true,backAngle:35}
+  draw(ctx,measured,0,undefined,[{joint:'膝 / 髋',level:'warning'} as MotionAlert])
   assert.deepEqual(calls.find(c=>c.name==='translate')!.args,[shot.x,shot.y])
   assert.deepEqual(calls.find(c=>c.name==='rect')!.args,[0,0,shot.w,shot.h])
-  assert.equal(calls.filter(c=>c.name==='bezierCurveTo').length,4)
+  assert.equal(calls.filter(c=>c.name==='quadraticCurveTo').length,1)
   assert.equal(calls.filter(c=>c.name==='fill'&&c.fill==='#38BDF8').length,5)
   assert.equal(calls.filter(c=>c.name==='stroke'&&c.stroke==='#fb7185').length,4)
   assert.equal(calls.filter(c=>c.name==='roundRect').length,3)
+  assert.ok(!calls.some(c=>['fillText','strokeText'].includes(c.name)&&String(c.args[0]).includes('背弧')))
+  const backNotice=[{joint:'背部体表',level:'notice'} as MotionAlert]
+  calls.length=0
+  draw(ctx,measured,0,undefined,backNotice)
+  assert.equal(calls.filter(c=>c.name==='fill'&&c.fill==='#FB7185').length,5)
+  calls.length=0
+  draw(ctx,frame(),0,undefined,backNotice)
+  assert.equal(calls.filter(c=>c.name==='fill'&&c.fill==='#38BDF8').length,5)
   calls.length=0
   draw(ctx,undefined,1,undefined,[])
   assert.ok(!calls.some(c=>['stroke','fill','fillText'].includes(c.name)))

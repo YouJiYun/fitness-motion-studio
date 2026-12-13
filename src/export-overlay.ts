@@ -1,5 +1,6 @@
 import {visible,type Frame,type Rep} from './engine.ts'
 import {joints} from './sync.ts'
+import {spineColor,spineControl} from './trunk.ts'
 import type {AlertBarPoint,MotionAlert} from './alerts.ts'
 import type {Rect} from './export-layout.ts'
 
@@ -62,22 +63,15 @@ function drawPose(c:Ctx,f:Frame,w:number,h:number,side:number,sideView:boolean,u
   }
   c.globalAlpha=1;c.setLineDash([])
   if(nodes){
-    const color=hotColor(active,'背')??((f.backAngle??0)>=15?'#FB7185':'#38BDF8')
+    const color=spineColor(f,active.some(a=>a.joint.includes('背'))),control=spineControl(nodes)
     c.beginPath();c.moveTo(nodes[0].x*w,nodes[0].y*h)
-    for(let i=1;i<5;i++){
-      const a=nodes[i-1],q=nodes[i],prev=nodes[Math.max(0,i-2)],next=nodes[Math.min(4,i+1)]
-      c.bezierCurveTo((a.x+(q.x-prev.x)/6)*w,(a.y+(q.y-prev.y)/6)*h,(q.x-(next.x-a.x)/6)*w,(q.y-(next.y-a.y)/6)*h,q.x*w,q.y*h)
-    }
+    c.quadraticCurveTo(control.x*w,control.y*h,nodes[4].x*w,nodes[4].y*h)
     stroke(c,halo,4);stroke(c,color,2.8)
     c.beginPath()
-    for(const j of [11+side,show(7+side)?7+side:0])if(show(j))segment(c,nodes[4],p[j],w,h)
+    const head=[7+side,8-side,0].find(show)
+    if(head!=null)segment(c,nodes[4],p[head],w,h)
     stroke(c,color,1.6)
     for(const q of nodes)dot(c,q.x*w,q.y*h,Math.max(w,h)*.0042,color,'#102231')
-    if(f.backAngle!=null&&Number.isFinite(f.backAngle)){
-      const label=`背弧 ≈${Math.round(f.backAngle)}°`,x=Math.max(3,nodes[2].x*w-w*.20),y=Math.max(h*.04,nodes[2].y*h-h*.045)
-      c.font=`${Math.min(w,h)*.035}px ${font}`;c.strokeStyle='#142b30';c.lineWidth=3;c.strokeText(label,x,y)
-      c.fillStyle=hotColor(active,'背')??(f.backAngle>=15?'#FB7185':'#A78BFA');c.fillText(label,x,y)
-    }
   }
   for(const j of ids)if(show(j))dot(c,p[j].x*w,p[j].y*h,Math.max(w,h)*.0035,estimated(j)?undefined:white,estimated(j)?'#e4edf5':'#152728')
   for(const g of angleGlyphs(f,w,h,side,upper)){

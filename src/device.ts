@@ -47,7 +47,7 @@ export const savePlayback=(id:string,b:Blob)=>tx('readwrite',t=>{
 })
 const poseKey=(id:string)=>['pose-observations',id],reviewKey=(id:string)=>['review-state',id]
 const denseKey=(id:string)=>['rtmw-m-133-v1',id]
-const backKey=(id:string)=>['spine-contour-v1',id]
+const backKey=(id:string)=>['spine-contour-v2',id,'pixel-probes']
 const barTrackKey=(id:string)=>['side-ring-track-v1',id]
 type BarCache={scope:string;points:import('./bar-track').BarPoint[]}
 export const loadBarTrack=(id:string)=>tx('readonly',t=>{const r=t.objectStore('data').get(barTrackKey(id));return ()=>r.result as BarCache|undefined})
@@ -72,7 +72,7 @@ export const saveReview=(id:string,state:Review,writePose:boolean)=>tx('readwrit
   }
   return ()=>exists.result!==undefined
 })
-export const removeVideo=(id:string)=>tx('readwrite',t=>{t.objectStore('meta').delete(id);for(const k of [id,playbackKey(id),silentPlaybackKey(id),poseKey(id),reviewKey(id),denseKey(id),backKey(id),barTrackKey(id)])t.objectStore('data').delete(k);return ()=>undefined})
+export const removeVideo=(id:string)=>tx('readwrite',t=>{t.objectStore('meta').delete(id);for(const k of [id,playbackKey(id),silentPlaybackKey(id),poseKey(id),reviewKey(id),denseKey(id),backKey(id),['spine-contour-v2',id],['spine-contour-v1',id],barTrackKey(id)])t.objectStore('data').delete(k);return ()=>undefined})
 export async function contentId(b:Blob){
   const hash=await crypto.subtle.digest('SHA-256',await b.arrayBuffer())
   return 'sha256-'+Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')

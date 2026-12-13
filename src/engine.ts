@@ -160,7 +160,7 @@ export function summarize(frames:Frame[],r:Rep,s:Settings){
 export function report(id:string,name:string,date:string,s:Settings,frames:Frame[],reps:Rep[],duration:number,side:number,back:{t:number;angle:number}[]=[]){
   const repetitions=reps.map(r=>({...summarize(frames,r,s),maxBack:back.filter(v=>v.t>=r.start&&v.t<=r.end).reduce<{t:number;angle:number}|null>((a,b)=>a&&a.angle>=b.angle?a:b,null)}))
   const times=reps.filter(r=>r.complete).map(r=>r.end-r.start)
-  return {version:'1.4',model:'MediaPipe Pose Landmarker Full (float16/1)',id,name,date,settings:s.exercise==='powerClean'?{...s,depth:null,up:null,down:null}:s,duration,timeUnit:'s',side:s.view==='side'?(side?'右侧':'左侧'):null,
+  return {version:'1.4',backMethod:'spine-contour-v2',model:'MediaPipe Pose Landmarker Full (float16/1)',id,name,date,settings:s.exercise==='powerClean'?{...s,depth:null,up:null,down:null}:s,duration,timeUnit:'s',side:s.view==='side'?(side?'右侧':'左侧'):null,
     sampleCount:frames.length,visibilityThreshold:.6,repetitions, durationRange:times.length<2?null:Math.max(...times)-Math.min(...times),
     unavailable:[...(s.view==='side'?['左右对称性']:['矢状面角和深度']),'自动判断杠铃离地','腰椎曲率',...(s.exercise==='powerClean'?['实际接触杠铃的瞬间','杠速与爆发功率','自动区分地面 / 悬垂或全蹲翻']:[])]}
 }

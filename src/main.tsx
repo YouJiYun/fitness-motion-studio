@@ -126,21 +126,21 @@ function App(){
     }).catch(()=>{if(currentId.current===clip.id)reviewSaved('复盘保存失败，请检查存储空间并重试。')})
   },[clip?.id,meta.d,settings,samples,manual,reps,marks,privateMode,saveState,retry,originHint])
   const rawFrame=useMemo(()=>playbackFrame(poseFrames,time,meta.w,meta.h,settings.view,side,completion),[poseFrames,time,meta.w,meta.h,settings.view,side,completion])
-  const back=useBack(clip?.id,clip?.url,samples,poseFrames,rawFrame,side,video.current,!!clip?.allowCache&&!privateMode,settings.view==='side')
+  const back=useBack(clip?.id,clip?.url,samples,poseFrames,rawFrame,side,!!clip?.allowCache&&!privateMode,settings.view==='side')
   const frames=useMemo(()=>poseFrames.map(f=>withTrunk(f,meta.w,meta.h,side,backAt(back.rows,f.t),back.base)),[poseFrames,meta.w,meta.h,side,back.rows,back.base])
-  const frame=useMemo(()=>rawFrame&&withTrunk(rawFrame,meta.w,meta.h,side,backAt(back.rows,rawFrame.t)??(back.current?.method==='mask'?back.current:null),back.base),[rawFrame,meta.w,meta.h,side,back.rows,back.current,back.base])
+  const frame=useMemo(()=>rawFrame&&withTrunk(rawFrame,meta.w,meta.h,side,back.current,back.base),[rawFrame,meta.w,meta.h,side,back.current,back.base])
   const [trailOn,setTrailOn]=useState(true)
   const track=useBarTrack(clip?.id,clip?.url,poseFrames,marks,!!clip?.allowCache&&!privateMode,!!meta.d&&(marks.length>0||settings.exercise!=='squat'&&settings.view==='side'&&poseFrames.length>0))
-  const alerts=useMemo(()=>buildAlerts(frames,reps,settings.exercise,settings.view,side,meta.w,meta.h,track.points,back.rows.map(r=>({t:r.t,angle:back.base==null?null:4*Math.atan(2*Math.max(0,r.ratio-back.base))*180/Math.PI}))),[frames,reps,settings.exercise,settings.view,side,meta.w,meta.h,track.points,back.rows,back.base])
+  const alerts=useMemo(()=>buildAlerts(frames,reps,settings.exercise,settings.view,side,meta.w,meta.h,track.points,back.observations),[frames,reps,settings.exercise,settings.view,side,meta.w,meta.h,track.points,back.observations])
   const hot=alerts.filter(a=>time>=a.start&&time<=a.end).map(a=>a.joint).join('/')
   const checkedScope=useMemo(()=>{
-    const times=settings.view==='front'&&settings.exercise==='squat'?frames.filter(f=>f.values.width!=null&&f.people===1&&f.detectedPeople==null).map(f=>f.t):back.base!=null?back.rows.filter(r=>r.method==='mask').map(r=>r.t):[]
+    const times=settings.view==='front'&&settings.exercise==='squat'?frames.filter(f=>f.values.width!=null&&f.people===1&&f.detectedPeople==null).map(f=>f.t):back.observations.filter((r,i)=>r.angle!=null&&back.rows[i].lean>=20).map(r=>r.t)
     const gap=settings.view==='front'?.12:.24
     const ok=times.some((t,i)=>i>=2&&t-times[i-2]>=.10&&t-times[i-1]<=gap&&times[i-1]-times[i-2]<=gap)
     return ok?(settings.view==='front'?'有证据的正面膝距样本':'有证据的侧面体表曲线采样'):''
-  },[frames,settings.view,settings.exercise,back.rows,back.base])
+  },[frames,settings.view,settings.exercise,back.rows,back.observations])
   function inspectAlert(t:number){video.current?.pause();setSpeed(.25);if(video.current)video.current.playbackRate=.25;seek(t);requestAnimationFrame(()=>{const stage=video.current?.closest('.stage'),box=stage?.getBoundingClientRect();if(box&&(box.top<0||box.bottom>innerHeight))stage!.scrollIntoView({block:'center',behavior:'smooth'})})}
-  const result=useMemo(()=>clip&&samples?report(clip.id,clip.name,clip.date,settings,frames,reps,meta.d,side,back.base==null?[]:back.rows.map(r=>({t:r.t,angle:4*Math.atan(2*Math.max(0,r.ratio-back.base!))*180/Math.PI}))):null,[clip,samples,settings,frames,reps,meta.d,side,back.rows,back.base])
+  const result=useMemo(()=>clip&&samples?report(clip.id,clip.name,clip.date,settings,frames,reps,meta.d,side,back.observations.flatMap(r=>r.angle==null?[]:[{t:r.t,angle:r.angle}])):null,[clip,samples,settings,frames,reps,meta.d,side,back.observations])
   const ranges=useMemo(()=>{const out:{start:number;end:number}[]=[];let last=false;for(const f of frames){if(hasWorld(f)){const r=out.at(-1);if(last&&r&&f.t-r.end<=.11)r.end=f.t;else out.push({start:f.t,end:f.t});last=true}else last=false}return out},[frames])
   const valid=useMemo(()=>frames.filter(f=>hasWorld(f)),[frames])
   const nearest=()=>valid.reduce<typeof frame>((best,f)=>!best||Math.abs(f.t-time)<Math.abs(best.t-time)?f:best,undefined)
@@ -246,10 +246,10 @@ function App(){
     {tab==='studio'?<><div className="grid editLayout"><section className="card videoCard">
       <div className="stageToolbar"><div className="stageModes" role="group" aria-label="舞台布局"><button aria-pressed={!split} onClick={()=>setSplit(false)}>单屏</button><button aria-pressed={split} onClick={()=>setSplit(true)}>2D+3D 同屏</button></div><button className="calibrationToggle" aria-pressed={calibration.enabled} disabled={!meta.d} onClick={calibration.toggle}><Crosshair size={15}/>点选校准</button></div>
       <div className="screen stageViewport" data-mode={split?'split':'single'}>
-      {clip?<div className="stage sourceStage" data-hot={hot} data-calibrating={calibration.enabled}><video key={clip.id} ref={bindVideo} aria-label="训练原片" src={clip.url} playsInline preload="auto" onClick={e=>{if(calibration.enabled){calibration.click(e);return}const v=e.currentTarget;if(v.paused)v.play().catch(()=>setErr('播放失败，请重试。'));else v.pause()}} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>setPlaying(false)} onLoadedMetadata={e=>{e.currentTarget.playbackRate=speed}}/>{overlay&&<Skeleton frame={frame} w={meta.w} h={meta.h} side={side} upper={upper}/>}
+      {clip?<div className="stage sourceStage" data-hot={hot} data-calibrating={calibration.enabled}><video key={clip.id} ref={bindVideo} aria-label="训练原片" src={clip.url} playsInline preload="auto" onClick={e=>{if(calibration.enabled){calibration.click(e);return}const v=e.currentTarget;if(v.paused)v.play().catch(()=>setErr('播放失败，请重试。'));else v.pause()}} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>setPlaying(false)} onLoadedMetadata={e=>{e.currentTarget.playbackRate=speed}}/>{overlay&&<Skeleton frame={frame} w={meta.w} h={meta.h} side={side} upper={upper} backAlert={hot.includes('背')}/>}
         {trailOn&&<BarTrail points={track.points} time={time} w={meta.w} h={meta.h} rep={active}/>} {calibration.overlay}<AlertHud alerts={alerts} time={time} seek={inspectAlert}/>
       </div>:<div className="dropArea"><Film size={32}/><h2>尚未选择训练视频</h2><p>从训练素材库导入或选择原片后，在这里复盘。</p><small>MP4、MOV、WebM 等 · 最长 3 分钟</small></div>}
-      {split&&<World frame={frame} reason={why} action={!clip||busy?undefined:valid.length?'跳到最近可用骨架':!samples&&meta.d?'开始分析':undefined} act={()=>{if(valid.length)jump();else if(clip&&!samples&&meta.d)void run()}}/>}</div>
+      {split&&<World frame={frame} backAlert={hot.includes('背')} reason={why} action={!clip||busy?undefined:valid.length?'跳到最近可用骨架':!samples&&meta.d?'开始分析':undefined} act={()=>{if(valid.length)jump();else if(clip&&!samples&&meta.d)void run()}}/>}</div>
       {clip&&<Transport video={player} duration={meta.d} time={time} playing={playing} speed={speed} rate={setSpeed} seek={seek} step={step} ranges={ranges} jump={jump} sampled={!!samples} phase={samples?phase(active,time,settings.exercise):'未分析'} layers={[{label:'骨架',on:overlay,change:()=>setOverlay(!overlay)},{label:'杠铃轨迹',on:trailOn,change:()=>setTrailOn(!trailOn)},{label:'遮挡推断补全',on:completion,change:()=>setCompletion(!completion)},{label:upper?'肩 · 肘 · 躯干 ⇄':'髋 · 膝 · 踝 ⇄',on:upper,change:()=>setUpper(!upper)}]} error={setErr}/>}
       {calibration.tools}
       {samples&&meta.d>0&&<Signals alerts={alerts} faultSeek={inspectAlert} frames={frames} time={time} frame={frame} reps={reps} settings={settings} duration={meta.d} upper={upper} setUpper={setUpper} seek={t=>{video.current?.pause();seek(t)}}/>}

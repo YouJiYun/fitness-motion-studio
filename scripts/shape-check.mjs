@@ -27,10 +27,10 @@ try{
  while(Date.now()<end){await p.waitForTimeout(3000);const status=await panel.innerText();if(status.includes('已缓存'))break;if(status.includes('未完成'))throw Error(status)}
  console.log('scan:',await panel.innerText())
  for(const t of times){await v.evaluate((e,s)=>e.currentTime=s,+t);await p.waitForTimeout(900);console.log(t,await panel.innerText(),await p.locator('.sigValues').first().innerText(),await p.locator('.stage [data-joint]').evaluateAll(ns=>ns.map(n=>+n.dataset.joint).filter(i=>i>=27)))}
- const result=await p.evaluate(async()=>{const req=r=>new Promise(ok=>r.onsuccess=()=>ok(r.result)),db=await req(indexedDB.open('hengdong.device.videos',1)),r=await req(db.transaction('data').objectStore('data').get(['spine-contour-v1','local-proof']));db.close();if(!r)return null;const neutral=r.filter(v=>v.lean<18).map(v=>v.ratio).sort((a,b)=>a-b);return {total:r.length,baseline:neutral[Math.floor(neutral.length/2)]}})
- console.log(result);if(!result?.total)throw Error('Missing persisted curves')
- const curves=await p.evaluate(async()=>{const req=r=>new Promise(ok=>r.onsuccess=()=>ok(r.result));const d=await req(indexedDB.open('hengdong.device.videos',1));const rows=await req(d.transaction('data').objectStore('data').get(['spine-contour-v1','local-proof']));d.close();return rows})
+ const curves=await p.evaluate(async()=>{const req=r=>new Promise(ok=>r.onsuccess=()=>ok(r.result));const d=await req(indexedDB.open('hengdong.device.videos',1));const rows=await req(d.transaction('data').objectStore('data').get(['spine-contour-v2','local-proof','pixel-probes']));d.close();return rows})
+ if(!Array.isArray(curves))throw Error('Missing completed v2 contour scan')
  const raw=JSON.parse(gunzipSync(await readFile(state))),side=chooseSide(raw.samples),[w,h]=await v.evaluate(e=>[e.videoWidth,e.videoHeight]),base=neutral(curves)
+ console.log({acceptedMasks:curves.length,standingBaselineDepths:base})
  const fs=reconstruct(rejectSpikes(raw.samples),w,h,side,raw.settings.exercise).map(s=>withTrunk(measure(s,w,h,raw.settings.view,side),w,h,side,backAt(curves,s.t),base))
  console.log('Trunk',JSON.stringify({input:fs.length,inView:fs.filter(f=>f.interval!=null).length,chains:fs.filter(f=>f.spineNodes?.length===5).length,calibrated:fs.filter(f=>f.spineCalibrated).length,at:times.map(t=>{const f=fs.reduce((a,b)=>Math.abs(a.t-t)<=Math.abs(b.t-t)?a:b);return {t:f.t,hip:f.values.hip,back:f.backAngle}})}))
  console.log('Alerts',JSON.stringify(await p.locator('.alertPanel li').evaluateAll(ns=>ns.map(n=>[n.querySelector('strong')?.textContent,n.querySelector('button')?.textContent,n.querySelector('p')?.textContent]))))

@@ -23,7 +23,7 @@ export function ReportView({r,seek}:{r:Report;seek?:(n:number)=>void}){
     <div className="metriclist">{rep.peaks.map(p=><button key={p.key} disabled={!seek||p.t===null} onClick={()=>p.t!==null&&seek?.(p.t)}><span>{p.key==='hip'||p.key==='knee'?'最小':'最大'}{metrics[p.key][0]}<small>{p.t===null?'证据不足':`${phase(rep,p.t,r.settings.exercise)} · ${sec(p.t)}`}</small></span><b>{p.value===null?'—':p.value.toFixed(p.unit==='°'?1:2)} <small>{p.unit}</small></b><small>{p.status}</small>{seek&&<ChevronRight size={14}/>}</button>)}</div></>}
     <section className="quality"><h3>动作质量 · 个人目标达成</h3><strong>{q.value===null?'暂不评分':`${q.value} / 100`}</strong><p>可评覆盖 {q.checks.length}/{q.possible} 项（{Math.round(q.coverage*100)}%）。每个重复的每项目标等权；覆盖不足 60%、未设目标或无有效证据不打分。不是伤病或整体技术评分。</p>{q.checks.map((c,i)=><button key={i} disabled={!seek} onClick={()=>seek?.(c.t)}>{c.pass?'符合':'需复核'} · {c.label} · {sec(c.t)}：{c.note}</button>)}</section>
     {rep?.inferredFrameFraction!=null&&<p className="hint">本段 {Math.round(rep.inferredFrameFraction*100)}% 的采样含遮挡推断。估计不能代替直接观测。</p>}
-    {rep?.maxBack&&<button disabled={!seek} onClick={()=>seek?.(rep.maxBack!.t)}>本次最大已采样体表弧度 ≈{rep.maxBack.angle.toFixed(1)}° · {sec(rep.maxBack.t)}</button>}
+    {rep?.maxBack&&(r.backMethod==='spine-contour-v2'?<button disabled={!seek} onClick={()=>seek?.(rep.maxBack!.t)}>本次最大已采样体表弧度 ≈{rep.maxBack.angle.toFixed(1)}° · {sec(rep.maxBack.t)}</button>:<p className="hint">此归档使用旧版背弧算法，不宜与新版数值比较。打开原片可重新核对。</p>)}
     {r.settings.view==='side'&&<p className="hint">腰背弧度来自侧面体表轮廓相对直立时的变化，并非逐节椎骨影像；衣物、护腰和视角会改变读数，不据此诊断或扣分。</p>}
     <p className="hint">拍摄限制：{r.side?`仅测可见${r.side}的二维投影；`:'正面仅描述双膝投影；'}{r.unavailable.join('、')}无法评估。时间单位 s，算法 v{r.version}。</p>
   </>

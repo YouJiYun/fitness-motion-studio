@@ -2,7 +2,7 @@ import {visible,type Exercise,type Frame,type Metric,type Rep,type View} from '.
 
 /** backAngle is in degrees relative to standing; held values must carry the original backT. */
 export type AlertFrame=Frame&{backAngle?:number|null;backT?:number;interpolated?:boolean}
-export type CurvePoint={t:number;angle:number|null}
+export type CurvePoint={t:number;angle:number|null;breakBefore?:boolean}
 /** Only feed accepted plate tracks, not hand/wrist or shaft proxy tracks. r is radius / image width. */
 export type AlertBarPoint={t:number;x:number;y:number;r?:number|null;start?:boolean;source?:string;confidence?:number}
 export type MotionAlert={
@@ -71,9 +71,9 @@ export function buildAlerts(frames:readonly AlertFrame[],reps:readonly Rep[],exe
     }))
     return out
   }
-  const rawCurves=curves??all.flatMap(f=>finite(f.backAngle)?[{t:f.backT??f.t,angle:f.backAngle}]:[])
-  const surfaceOK=(f:AlertFrame)=>finite(metric(f,'trunk'))
-  const arcs=sorted(rawCurves).map(c=>{const f=nearest(all,c.t,.06);return {t:c.t,angle:f&&surfaceOK(f)?c.angle:null}})
+  const rawCurves:readonly CurvePoint[]=curves??all.flatMap(f=>finite(f.backT)&&finite(f.backAngle)?[{t:f.backT,angle:f.backAngle}]:[])
+  const surfaceOK=(f:AlertFrame)=>metric(f,'trunk')>=20
+  const arcs=sorted(rawCurves).map(c=>{const f=nearest(all,c.t,.06);return {...c,angle:f&&surfaceOK(f)?c.angle:null}})
   // The contour detector runs slower than pose. Count its timestamps, not the pose frames displaying it.
   const arcRows=(cs:typeof arcs,fn:(v:number)=>Reading|null)=>{
     const result:Row[]=[];let i=0,prev=-Infinity
@@ -82,6 +82,7 @@ export function buildAlerts(frames:readonly AlertFrame[],reps:readonly Rep[],exe
         if(all[i].t>prev&&!surfaceOK(all[i]))result.push({t:all[i].t,reading:null})
         i++
       }
+      if(c.breakBefore)result.push({t:c.t,reading:null})
       result.push({t:c.t,reading:finite(c.angle)?fn(c.angle):null});prev=c.t
     }
     return result

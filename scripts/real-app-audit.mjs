@@ -202,7 +202,15 @@ try{for(const phase of phases){
         for(const [i,t] of [1,4.45,Math.min(currentEnd||5.95,5.95)].entries())await p.locator('.bounds input').nth(i).fill(String(t))
         await p.getByLabel('完整重复',{exact:true}).check();await btn('应用边界').click();await tab(/问题预警/).click()
       }
-      await pin.waitFor({timeout:50000})
+      if(!(await pin.count())){
+        // A public demonstration is not required to contain a fault. In particular,
+        // a straight lockout must not manufacture a back-angle pin for this test.
+        await seek(10.48)
+        const stage=p.locator('.sourceStage');await stage.locator('[data-spine="neutral"]').waitFor()
+        assert.equal(await stage.locator('[data-back="surface"]').count(),0)
+        assert.doesNotMatch(await stage.locator('.alertHud').innerText(),/背弧/)
+        return {faultPins:0,lockoutChecked:true,peakNavigation:'not applicable'}
+      }
       peak=+(/跳到 ([\d.]+)/.exec(await pin.getAttribute('aria-label'))[1])
       const verify=async(expected)=>{const actual=await vid.evaluate(v=>({t:v.currentTime,rate:v.playbackRate,paused:v.paused}));assert.ok(Math.abs(actual.t-expected)<.012);assert.equal(actual.rate,.25);assert.equal(actual.paused,true);return actual}
       await pin.focus();await pin.press('Enter');const pinJump=await verify(peak)

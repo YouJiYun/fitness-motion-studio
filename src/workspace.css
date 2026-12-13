@@ -159,8 +159,7 @@ footer { margin-block: 12px; font-size: 11px }
 .stage[data-hot*="踝"] [data-angle=ankle] > path,
 .stage[data-hot*="肩"] [data-angle=shoulder] > path,
 .stage[data-hot*="肘"] [data-angle=elbow] > path,
-.stage[data-hot*="躯干"] [data-angle=trunk] > path,
-.stage[data-hot*="背"] [data-spine] > path:not(.motionHalo) { stroke: var(--warning) }
+.stage[data-hot*="躯干"] [data-angle=trunk] > path { stroke: var(--warning) }
 .alertHud { position: absolute; z-index: 2; top: 8px; left: 8px; right: 8px; pointer-events: none }
 .alertHud button, .alertHud span { display: inline-flex; border-radius: 4px; font-size: 12px }
 .alertHud span { background: #101218dc; color: #c9d2df; padding: 4px 8px }

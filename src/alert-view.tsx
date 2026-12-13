@@ -32,7 +32,7 @@ export function AlertPanel({alerts,seek,exercise,checkedScope}:Props&{exercise?:
         <small>{time(a.start)} – {time(a.end)} · {a.samples} 个独立采样</small><p>{a.hint}</p>
       </li>)}</ol>
     </>}
-    <details><summary>复核标准与来源</summary><p>{limits} 共同项：体表弧度相对个人基线达到 15° / 20° 时分级提示。{exercise&&reference[exercise]}</p><small>动作观察背景：NSCA《Essentials of Strength Training and Conditioning》、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4262933/" target="_blank" rel="noreferrer">Myer 等：深蹲评估</a>、Escamilla 等（2000）：传统与相扑硬拉三维分析、<a href="https://www.catalystathletics.com/exercise/67/Power-Clean/" target="_blank" rel="noreferrer">Catalyst：Power Clean</a>。本软件阈值不等于这些机构认证的金标准。</small></details>
+    <details><summary>复核标准与来源</summary><p>{limits} 侧面躯干倾角至少 20° 且轮廓证据连续时，才对照个人直立基线按 15° / 20° 分级提示。{exercise&&reference[exercise]}</p><small>动作观察背景：NSCA《Essentials of Strength Training and Conditioning》、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4262933/" target="_blank" rel="noreferrer">Myer 等：深蹲评估</a>、Escamilla 等（2000）：传统与相扑硬拉三维分析、<a href="https://www.catalystathletics.com/exercise/67/Power-Clean/" target="_blank" rel="noreferrer">Catalyst：Power Clean</a>。本软件阈值不等于这些机构认证的金标准。</small></details>
     <p className="hint">二维复核提示，不是医学诊断。衣物轮廓不能用于判断椎骨或腹压。</p>
   </section>
 }

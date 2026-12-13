@@ -53,6 +53,16 @@ test('early rise compares to actual phase baseline, not late ascent or a single 
     assert.ok(!get(.7).includes(`${ex}-early-hip`))
   }
 })
+test('upright lockout rejects even sustained contaminated contours; a measured hinge needs three independent rows',()=>{
+  const raw=[.1,.26,.42].map(t=>({t,angle:46}))
+  for(const ex of ['deadlift','squat','powerClean'] as const){
+    const alerts=(trunk:number,curves=raw)=>codes(buildAlerts(series(()=>({trunk,hip:trunk<18?175:110})),[],ex,'side',0,1000,800,[],curves))
+    assert.deepEqual(alerts(10),[])
+    assert.deepEqual(alerts(19),[])
+    assert.deepEqual(alerts(35,raw.slice(0,2)),[])
+    assert.deepEqual(alerts(35),['back-20'])
+  }
+})
 test('shin comparison is side-only and independent of the absolute torso limit',()=>{
   const fs=series(()=>({trunk:35}))
   assert.ok(codes(analyze(fs)).includes('squat-lean'))
