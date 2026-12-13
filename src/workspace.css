@@ -1,0 +1,378 @@
+:root {
+  color-scheme: dark;
+  --canvas: #0c0e13;
+  --rail: #101218;
+  --panel: #141821;
+  --control: #1b202c;
+  --stage: #07090d;
+  --line: #252b39;
+  --control-line: #3a4253;
+  --ink: #edf0f6;
+  --muted: #a6afc0;
+  --accent: #f09452;
+  --accent-bg: #31251d;
+  --accent-line: #785035;
+  --warning: #fb8798;
+  --rail-width: 180px;
+  --stage-height: clamp(280px, 43dvh, 560px);
+  --radius: 8px;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font: 14px/1.5 "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--canvas);
+  scrollbar-color: #495163 var(--rail);
+}
+
+*, *::before, *::after { box-sizing: border-box }
+body, h1, h2, h3, p, fieldset { margin: 0 }
+h1, h2, h3 { line-height: 1.3; font-weight: 650 }
+h1 { font-size: clamp(18px, 1.6vw, 24px) }
+h2 { font-size: 17px }
+h3 { font-size: 15px }
+small, .hint, footer { font-size: 12px; color: var(--muted) }
+.hint { margin-block: 8px }
+.hint svg, .modal p svg { vertical-align: middle }
+a { color: #ffb47d; text-underline-offset: 3px }
+::selection { background: var(--accent); color: var(--stage) }
+.hidden, [hidden] { display: none }
+button, select, input { font: inherit; color: inherit; max-width: 100%; min-width: 0 }
+button, select, input:not([type=checkbox],[type=range],[type=file]), .fileLinks a {
+  min-height: 32px;
+  border: 1px solid var(--control-line);
+  border-radius: 5px;
+  background: var(--control);
+  padding: 4px 8px;
+}
+button, .fileLinks a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.35;
+  text-decoration: none;
+}
+button svg, .fileLinks svg { flex: none }
+button, select, summary, input[type=range], input[type=checkbox] { cursor: pointer }
+button:hover:enabled, .fileLinks a:hover { background: #282e3c; border-color: #637086 }
+button:disabled, select:disabled { opacity: .53; cursor: not-allowed }
+button:is(.primary,.exportAction), .dropArea button {
+  color: #1b1009;
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 650;
+}
+button:is(.primary,.exportAction):hover:enabled, .dropArea button:hover { background: #ffab6e; border-color: #ffab6e }
+button:is(.primary,.exportAction):disabled { color: var(--muted); background: var(--control); border-color: var(--line); opacity: .75 }
+button[aria-pressed=true], button.chosen, button.selected { color: #ffb781; background: var(--accent-bg); border-color: var(--accent-line) }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+input, progress { accent-color: var(--accent) }
+input[type=checkbox], input[type=range] { margin: 0 }
+summary { color: var(--ink); font-size: 13px; font-weight: 550; padding-block: 6px }
+summary::marker { color: var(--muted) }
+fieldset { padding: 0; border: 0; min-width: 0 }
+
+/* Navigation and document shell */
+.rail {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 4;
+  width: var(--rail-width);
+  padding: 24px 12px;
+  overflow: auto;
+  background: var(--rail);
+  border-right: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 8px; padding-inline: 8px; font-size: 22px; font-weight: 700; letter-spacing: .06em }
+.brand i { display: grid; place-items: center; width: 32px; height: 32px; color: var(--accent); border: 1px solid var(--accent-line); border-radius: var(--radius) }
+.brand svg { width: 20px; height: 20px }
+.rail nav { display: grid; gap: 4px; margin: 24px 0 }
+.rail button { width: 100%; justify-content: flex-start; background: transparent; border-color: transparent; color: var(--muted); gap: 8px; text-align: left }
+.rail button.active { background: var(--accent-bg); color: #ffb781; box-shadow: inset 2px 0 var(--accent) }
+.countBadge, .dockTabs em, .targets summary small { border-radius: 4px; padding: 0 4px; font: 11px/1.6 var(--mono); background: var(--control); color: var(--muted) }
+.countBadge { margin-left: auto }
+.videoShelf { padding-top: 12px; border-top: 1px solid var(--line) }
+.videoShelf summary { font-size: 12px }
+.videoShelf summary svg { vertical-align: middle; margin-right: 4px }
+.videoShelf[data-dragging=true] { outline: 2px dashed var(--accent); outline-offset: -2px; background: var(--accent-bg) }
+.videoShelf p, .videoShelf button { font-size: 12px }
+.videoShelf p { margin: 8px; color: var(--muted) }
+.shelfTools { display: grid; gap: 6px; padding-block: 4px 10px }
+.rail .shelfTools button { justify-content: center; border: 1px solid var(--control-line); background: var(--control); color: var(--ink) }
+.shelfTools label { cursor: pointer; min-height: 28px }
+.shelfItem { display: flex; align-items: center; min-width: 0 }
+.rail .shelfEntry { min-width: 0; flex: 1; display: grid; gap: 0; justify-content: stretch; padding: 4px 6px }
+.shelfEntry span, .finishedInfo h2, .pathLine { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.shelfEntry small { font-size: 10px }
+.shelfEntry [data-analyzed=true] { color: #a4d5bb }
+.reuseStatus { color: #a3e4bf; background: #182b25; border-radius: 4px; padding: 3px 7px }
+.rail .shelfRemove { width: 30px; justify-content: center; padding: 0; flex: none }
+@media (hover: hover) and (pointer: fine) {
+  .shelfItem:not(:hover):not(:focus-within) .shelfRemove { opacity: 0 }
+}
+main { margin-left: var(--rail-width); max-width: 1920px; padding: 0 16px 8px }
+.topBar, .sectionHead, .finishedHead, .saveStatus, .historyline, footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.topBar { min-height: 72px; padding-block: 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px }
+.sourceTitle, .editLayout > *, .historyline > *, .finishedInfo, .diskLocation label { min-width: 0 }
+.sourceTitle h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.topActions, .sourceMeta, .privateCheck, .actions, .inline, .chips, .fileLinks, .rotations, .layerRow, .transportRow, .markTools, .sigHead, .sigValues {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.topActions { justify-content: flex-end; flex-shrink: 0 }
+.privateCheck, .sourceMeta, .rotations, .markTools, .transportRow, .validBand { font-size: 12px; color: var(--muted) }
+.sourceMeta { gap: 8px; margin-top: 4px }
+.sourceMeta span + span::before { content: "·"; margin-right: 8px; color: var(--muted) }
+.decodeChip { color: #cad3e2 }
+.guide, .modalClose { width: 32px }
+.editLayout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 396px); gap: 12px; align-items: start }
+.card, .inspector, .finishedCard, .folderChoice {
+  min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.card { padding: 16px }
+.sectionHead { margin-bottom: 12px }
+footer { margin-block: 12px; font-size: 11px }
+
+/* The video and all source-space SVGs must share the exact same viewport. */
+.videoCard { padding: 0; overflow: clip }
+.stageToolbar, .stageModes { display: flex; align-items: center; gap: 4px; flex-wrap: wrap }
+.stageToolbar { justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line) }
+.stageModes button, .layerRow button, .calibrationToggle { font-size: 12px }
+.screen { background: var(--stage); min-width: 0 }
+.screen.drag { outline: 2px dashed var(--accent); outline-offset: -3px }
+.stageViewport { display: grid; grid-template-columns: minmax(0,1fr) }
+.stageViewport[data-mode=split] { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1px; background: var(--line) }
+.stage {
+  position: relative; isolation: isolate; overflow: hidden;
+  height: var(--stage-height); min-width: 0; background: var(--stage);
+}
+.stage > video, .stage .overlay { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center }
+.sourceStage[data-calibrating=true] video { cursor: crosshair }
+.overlay { position: absolute; inset: 0; pointer-events: none }
+.overlay path, .motionHalo { stroke-linecap: round; stroke-linejoin: round }
+.motionHalo { fill: none; stroke: rgb(5 8 13 / 80%); stroke-width: 4 }
+.angleCapsule { transition: transform 55ms ease-out }
+.stage[data-hot*="髋"] [data-angle=hip] > path,
+.stage[data-hot*="膝"] [data-angle=knee] > path,
+.stage[data-hot*="踝"] [data-angle=ankle] > path,
+.stage[data-hot*="肩"] [data-angle=shoulder] > path,
+.stage[data-hot*="肘"] [data-angle=elbow] > path,
+.stage[data-hot*="躯干"] [data-angle=trunk] > path,
+.stage[data-hot*="背"] [data-spine] > path:not(.motionHalo) { stroke: var(--warning) }
+.alertHud { position: absolute; z-index: 2; top: 8px; left: 8px; right: 8px; pointer-events: none }
+.alertHud button, .alertHud span { display: inline-flex; border-radius: 4px; font-size: 12px }
+.alertHud span { background: #101218dc; color: #c9d2df; padding: 4px 8px }
+.alertHud button { pointer-events: auto; background: #3a291df2; border-color: #dd9e59; color: #ffddb6; text-align: left }
+.alertHud.warning button { background: #43212bf2; color: #ffced5; border-color: var(--warning) }
+.worldPane { display: flex; flex-direction: column; min-width: 0; height: var(--stage-height); padding: 8px 12px; background: var(--stage); overflow: auto }
+.worldPane h2 { font-size: 13px }
+.inspectSurface { display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items: center; flex: 1; min-height: 72px; position: relative; background: var(--stage) }
+.inspectSurface > svg, .inspectSurface > canvas { width: 100%; height: 100%; object-fit: contain }
+.worldEmpty { display: grid; justify-items: center; gap: 8px; padding: 8px; text-align: center; font-size: 12px; color: var(--muted) }
+.rotations label, .markTools label { display: inline-flex; align-items: center; gap: 4px }
+.rotations input { width: 72px }
+.worldPane .hint { margin: 4px 0 0; font-size: 11px }
+.videoCard:fullscreen {
+  --stage-height: clamp(240px, 60dvh, 880px);
+  overflow: auto; height: 100dvh; border: 0; border-radius: 0; background: var(--panel);
+}
+.dropArea { display: grid; align-content: center; justify-items: center; gap: 8px; min-height: var(--stage-height); padding: 24px; text-align: center; background: var(--stage) }
+.dropArea > svg { color: var(--accent); margin-bottom: 4px }
+.dropArea h2 { font-size: 20px }
+.dropArea p { font-size: 13px; color: var(--muted) }
+.dropArea button { padding-inline: 16px; margin-block: 4px }
+.transport, .markTools, .signals, .saveStatus { padding: 8px 12px; border-top: 1px solid var(--line) }
+.timeSlider { display: block; width: 100%; height: 16px }
+.transportRow { gap: 4px }
+.transportRow button { min-width: 32px }
+.transportRow output { color: var(--ink); margin-inline: 4px; font: 600 14px var(--mono) }
+.transportRow output small { font: 12px var(--mono) }
+.transportSpacer { flex: 1 }
+.volumeSlider { width: 56px }
+.validBand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.validBand svg { min-width: 56px; height: 8px; flex: 1; border-radius: 4px; background: var(--control); cursor: pointer }
+.validBand button { font-size: 12px }
+.layerRow, .validBand { margin-top: 4px }
+.markTools { background: var(--control); color: var(--ink) }
+.markTools select { max-width: 100% }
+.calibrationPanel > small { display: block; padding: 4px 12px 8px; background: var(--control) }
+.saveStatus { flex-wrap: wrap; gap: 4px 12px }
+.saveStatus small { font-size: 11px }
+.speedScale { display: inline-block; vertical-align: middle; width: 36px; height: 4px; border-radius: 4px; background: linear-gradient(90deg,#f97316,#facc15,#22d3ee,#4ade80) }
+
+/* Synchronized evidence and review dock */
+.signals { font-size: 12px }
+.sigHead { justify-content: space-between }
+.sigHead b { font-size: 14px }
+.sigValues { gap: 16px; margin-top: 4px }
+.sigValues span { border-bottom: 2px solid; font: 600 14px/1.6 var(--mono) }
+.signals svg, .chart { display: block; width: 100%; cursor: crosshair; border-radius: 4px; background: var(--rail) }
+.signals svg { height: 96px; margin-block: 8px }
+.signals .backTrace svg { height: 56px }
+.backTrace path { stroke: #a78bfa }
+.faultPin { cursor: pointer }
+.faultPin:focus-visible circle { stroke: var(--accent); stroke-width: 2px }
+.chart { margin-block: 8px }
+.chart text { font: 11px var(--mono); fill: var(--muted) }
+.chart line[stroke-dasharray] { stroke: var(--control-line) }
+.inspector { position: sticky; top: 12px; overflow: clip }
+.dockTabs { display: flex; padding-inline: 4px; border-bottom: 1px solid var(--line) }
+.dockTabs button {
+  flex: 1; min-height: 40px; padding-inline: 4px; background: transparent; color: var(--muted);
+  border: 0; border-bottom: 2px solid transparent; border-radius: 0; white-space: nowrap;
+}
+.dockTabs button[aria-selected=true] { border-bottom-color: var(--accent); color: var(--ink); font-weight: 650 }
+.dockTabs button:focus-visible { outline-offset: -3px }
+.dockTabs em { background: var(--accent-bg); color: #ffb781 }
+.dockBody { max-height: calc(100dvh - 144px); min-height: 180px; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable }
+.dockBody > section { padding: 16px }
+.dockBody :is(h2,h3) { margin-bottom: 12px }
+.dockEmpty { padding: 16px 0; font-size: 13px; color: var(--muted) }
+.dockEmpty h3 { color: var(--ink) }
+.dockEmpty > svg { margin-bottom: 8px; color: var(--accent) }
+.dockEmpty button { margin-top: 12px }
+.alertPanel, .config, .metricExtra, .detailView, .editor { font-size: 13px }
+.alertPanel label { display: flex; align-items: center; gap: 8px; color: var(--muted) }
+.alertPanel ol { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px }
+.alertPanel li { padding: 8px 12px; border: 1px solid var(--line); border-left: 3px solid #e8ab57; border-radius: 4px; background: var(--control) }
+.alertPanel li.warning { border-left-color: var(--warning) }
+.alertPanel p { margin-block: 8px; overflow-wrap: anywhere; color: var(--muted) }
+.alertPeak { width: 100%; justify-content: space-between; padding: 0; border: 0; background: transparent; text-align: left }
+.alertPeak time { color: var(--accent); white-space: nowrap; font: 12px var(--mono) }
+.alertPanel p.reviewClear { color: #9ee2c0; background: #182b25; padding: 8px; border-radius: 4px }
+.alertPanel details, .targets, .editor, .metricExtra, .detailView { padding-top: 8px; margin-top: 12px; border-top: 1px solid var(--line) }
+.config fieldset { margin-bottom: 16px }
+.config legend { font-weight: 600; margin-bottom: 8px }
+.switch { display: flex; gap: 4px }
+.switch button { flex: 1 }
+.switch svg { width: 14px; height: 14px }
+.targets summary { display: flex; align-items: center; gap: 8px }
+.targets summary svg:last-child { margin-left: auto }
+.targets label, .bounds label, .folderChoice label { display: block; margin-top: 8px; font-size: 12px; color: var(--muted) }
+.targets input, .bounds input, .folderChoice form input, .fileActions > input { display: block; width: 100%; margin-top: 4px }
+.primary { width: 100%; margin-top: 12px }
+.primary svg:last-child { margin-left: auto }
+.primary svg:first-child { margin-right: auto }
+.detailView canvas { touch-action: none }
+.bounds { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px }
+.chips, .actions, .quality button { margin-block: 8px }
+.quality, .statrow, .fact, .notice, .error, .progress { border-radius: 5px; padding: 8px 12px; margin-block: 8px }
+.quality, .statrow { background: var(--control); border: 1px solid var(--line) }
+.quality p, .quality button { font-size: 12px; text-align: left }
+.quality strong { color: #ffbf8e }
+.statrow, .fact, .notice, .progress { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.statrow { justify-content: space-between }
+.statrow strong { display: block; font: 600 22px var(--mono) }
+.statrow em { font-size: 12px }
+.fact { flex-wrap: nowrap; align-items: flex-start }
+.fact svg { flex: none }
+.fact, .notice, .progress { background: var(--accent-bg); color: #f6ccad; font-size: 13px }
+.notice { justify-content: space-between; flex-wrap: nowrap }
+.notice button { flex: none }
+.error, [role=alert] { background: #382028; color: #ffb6c3; overflow-wrap: anywhere }
+.videoCard > :is(.progress,.error) { margin: 8px 12px }
+.progress progress { flex: 1 }
+.metriclist button { width: 100%; justify-content: space-between; text-align: left; background: transparent; border: 0; border-radius: 0; border-bottom: 1px solid var(--line); padding-block: 8px }
+.metriclist button b { margin-left: auto; text-align: right }
+.metriclist small { display: block }
+.metriclist b small { display: inline }
+
+/* Library, export and device paths */
+.historyline { padding-block: 8px; border-top: 1px solid var(--line) }
+.historyCard > h2 { margin-bottom: 12px }
+.historyline button:first-child { justify-content: flex-start; text-align: left; flex-wrap: wrap; overflow-wrap: anywhere }
+.historyline button:last-child { flex: none }
+.scrim { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 16px; background: rgb(5 7 11 / 80%) }
+.modal { width: min(100%,520px); max-height: calc(100dvh - 32px); padding: 24px; overflow: auto; overscroll-behavior: contain }
+.modal p { margin-block: 12px }
+.modalClose { float: right; margin-left: 8px }
+.exportModal { width: min(100%,680px) }
+.exportPanel select { margin-block: 8px }
+.exportPanel progress { width: 100% }
+.exportPreview, .finishedCard video { display: block; width: 100%; object-fit: contain; background: var(--stage) }
+.exportPreview { max-height: 40dvh; border-radius: 4px; margin-block: 12px }
+.archiveTabs { display: flex; gap: 4px; margin-block: 12px; border-bottom: 1px solid var(--line) }
+.archiveTabs button { padding: 6px 12px; background: transparent; color: var(--muted); border: 0; border-bottom: 2px solid transparent; border-radius: 0 }
+.archiveTabs button[aria-pressed=true] { color: var(--ink); border-bottom-color: var(--accent) }
+.finishedInfo p, .fileActions, .folderChoice { font-size: 12px; color: var(--muted) }
+.finishedGrid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(740px,100%),1fr)); gap: 12px; margin-top: 12px }
+.finishedCard { display: grid; grid-template-columns: clamp(172px,18vw,256px) minmax(0,1fr); overflow: clip; align-items: center; padding: 12px; gap: 16px }
+.finishedCard video { aspect-ratio: 16/10; border-radius: 5px }
+.finishedInfo h2 { margin-bottom: 4px; font-size: 15px }
+.folderChoice { padding: 6px 10px }
+.diskLocation, .folderBar, .folderChoice strong { display: flex; align-items: center; gap: 6px }
+.folderBar > :not(input), .diskLocation button { flex: none }
+.folderBar > small { flex: 1; min-width: 0 }
+.folderChoice strong { color: var(--ink); white-space: nowrap }
+.pathLine, .folderChoice form input, .fileActions > input { color: var(--ink); font: 12px var(--mono) }
+.pathLine { flex: 1; min-width: 0 }
+input.pathLine:not(:focus) { background: transparent; border-color: transparent; color: var(--muted) }
+.folderBar button, .fileActions :is(button,a) { min-height: 28px; font-size: 12px; padding: 4px 6px }
+.folderChoice form { border-top: 1px solid var(--line); margin-top: 6px; padding-bottom: 4px }
+.folderChoice [role], .fileActions [role=status] { margin-block: 4px }
+.fileActions { margin-top: 6px }
+.fileLinks { gap: 4px; margin-block: 5px 0 }
+.folderChoice form .fileLinks { margin-bottom: 6px }
+.linkDisclosure summary { padding: 4px; font-size: 12px; color: var(--muted) }
+.linkDisclosure[open] { display: flex; align-items: center; gap: 4px }
+.fileLinks .removeExport { margin-left: auto }
+.fileLinks button[title="用系统默认播放器打开"], .fileLinks button[title="用系统播放器打开"] { border-color: var(--accent-line); color: #ffbc8b; background: var(--accent-bg) }
+.fileLinks .removeExport, .deleteExportConfirm button:last-child { color: #ffacb9 }
+.deleteExportConfirm { padding: 8px; border: 1px solid #854650; border-radius: 4px }
+.deleteExportConfirm span { display: block; overflow-wrap: anywhere }
+.deleteExportConfirm button { margin: 8px 8px 0 0 }
+.finishedEmpty { display: grid; justify-items: center; gap: 8px; padding: 24px; color: var(--muted); text-align: center }
+
+@media (max-width: 1150px) {
+  :root { --rail-width: 152px }
+  .rail { padding-inline: 8px }
+  main { padding-inline: 12px }
+  .editLayout { grid-template-columns: minmax(0,1fr) minmax(272px,32%); gap: 8px }
+  .dockBody > section { padding: 12px }
+}
+@media (max-width: 880px) {
+  :root { --stage-height: clamp(232px, 44dvh, 420px) }
+  .rail { position: static; width: auto; padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--line) }
+  .rail nav { display: flex; margin: 4px 0; flex-wrap: wrap }
+  .rail nav button { width: auto }
+  .rail .brand { display: inline-flex; padding: 0; font-size: 17px }
+  .brand i { width: 24px; height: 24px }
+  .videoShelf { max-height: 146px; overflow: auto; padding-top: 0 }
+  main { margin: 0 }
+  .editLayout { grid-template-columns: minmax(0,1fr) }
+  .inspector { position: static }
+  .dockBody { max-height: none; min-height: 0; scrollbar-gutter: auto }
+}
+@media (max-width: 600px) {
+  :root { --stage-height: clamp(224px, 38dvh, 340px) }
+  .rail { padding: 8px }
+  .rail nav { gap: 4px }
+  .rail nav button { padding-inline: 4px; gap: 4px; font-size: 12px }
+  .topBar { align-items: flex-start; flex-direction: column; gap: 8px; min-height: auto }
+  .sourceTitle, .topActions { width: 100% }
+  .topActions { justify-content: flex-start; gap: 4px }
+  .topActions button, .privateCheck { font-size: 12px }
+  main { padding-inline: 8px }
+  .stageViewport[data-mode=split] { grid-template-columns: minmax(0,1fr) }
+  .stageViewport[data-mode=split] .worldPane { height: 236px }
+  .stageToolbar, .transport, .signals, .markTools { padding-inline: 8px }
+  .volumeSlider { width: 44px }
+  .transportRow output { font-size: 13px }
+  .signals svg { height: 88px }
+  .scrim { padding: 8px }
+  .modal { max-height: calc(100dvh - 16px); padding: 16px }
+  .finishedGrid { grid-template-columns: minmax(0,1fr) }
+  .shelfTools { display: flex; align-items: center; gap: 12px }
+  .rail .shelfTools button { width: auto }
+  .finishedCard { grid-template-columns: minmax(0,1fr); gap: 8px }
+  .finishedCard video { max-height: 160px }
+}
+@media (any-pointer: coarse) {
+  .rail .shelfRemove { opacity: 1; width: 40px; min-height: 40px }
+  .folderBar button, .fileActions :is(button,a) { min-height: 36px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .angleCapsule { transition: none }
+}
