@@ -40,17 +40,17 @@ test('draws five spine nodes, shorter arcs, warning-colored capsules and clips t
   assert.deepEqual(calls.find(c=>c.name==='translate')!.args,[shot.x,shot.y])
   assert.deepEqual(calls.find(c=>c.name==='rect')!.args,[0,0,shot.w,shot.h])
   assert.equal(calls.filter(c=>c.name==='quadraticCurveTo').length,1)
-  assert.equal(calls.filter(c=>c.name==='fill'&&c.fill==='#38BDF8').length,5)
-  assert.equal(calls.filter(c=>c.name==='stroke'&&c.stroke==='#fb7185').length,4)
+  assert.equal(calls.filter(c=>c.name==='fill'&&c.fill==='#64D2FF').length,5)
+  assert.equal(calls.filter(c=>c.name==='stroke'&&c.stroke==='#FF453A').length,4)
   assert.equal(calls.filter(c=>c.name==='roundRect').length,3)
   assert.ok(!calls.some(c=>['fillText','strokeText'].includes(c.name)&&String(c.args[0]).includes('背弧')))
   const backNotice=[{joint:'背部体表',level:'notice'} as MotionAlert]
   calls.length=0
   draw(ctx,measured,0,undefined,backNotice)
-  assert.equal(calls.filter(c=>c.name==='fill'&&c.fill==='#FB7185').length,5)
+  assert.equal(calls.filter(c=>c.name==='fill'&&c.fill==='#FF453A').length,5)
   calls.length=0
   draw(ctx,frame(),0,undefined,backNotice)
-  assert.equal(calls.filter(c=>c.name==='fill'&&c.fill==='#38BDF8').length,5)
+  assert.equal(calls.filter(c=>c.name==='fill'&&c.fill==='#64D2FF').length,5)
   calls.length=0
   draw(ctx,undefined,1,undefined,[])
   assert.ok(!calls.some(c=>['stroke','fill','fillText'].includes(c.name)))

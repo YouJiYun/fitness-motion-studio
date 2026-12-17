@@ -4,7 +4,7 @@
 
 ![动作复盘台总览：原片、采样骨架、时间轴与复核面板](docs/images/studio-overview.png)
 
-图 1 · 工作台总览。原片：[DVIDS《Barbell Deadlift》](https://www.dvidshub.net/video/548431/barbell-deadlift)，Capt. Matthew Holfinger / USMC。分析叠加由本项目生成，不代表官方背书。
+图 1 · 动作复盘台。视频叠加、同步曲线和导出的复盘视频使用同一组关节颜色：髋为橙色、膝为绿色、踝为青色。每处读数同时标明关节名称；`≈` 表示估计值。原片：[DVIDS《Barbell Deadlift》](https://www.dvidshub.net/video/548431/barbell-deadlift)，Capt. Matthew Holfinger / USMC。分析叠加由本项目生成，不代表官方背书。
 
 ## 开始使用
 

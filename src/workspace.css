@@ -1,46 +1,55 @@
 :root {
   color-scheme: dark;
-  --canvas: #0c0e13;
-  --rail: #101218;
-  --panel: #141821;
-  --control: #1b202c;
-  --stage: #07090d;
-  --line: #252b39;
-  --control-line: #3a4253;
-  --ink: #edf0f6;
-  --muted: #a6afc0;
-  --accent: #f09452;
-  --accent-bg: #31251d;
-  --accent-line: #785035;
-  --warning: #fb8798;
-  --rail-width: 180px;
+  --canvas: #09090b;
+  --rail: rgb(22 22 26 / 78%);
+  --panel: #161618;
+  --control: rgb(44 44 48 / 76%);
+  --stage: #040406;
+  --line: rgb(255 255 255 / 8%);
+  --control-line: rgb(255 255 255 / 16%);
+  --ink: #f5f5f7;
+  --muted: #ababaf;
+  --accent: #0a84ff;
+  --action: #006bd6;
+  --link: #79baff;
+  --accent-bg: rgb(10 132 255 / 15%);
+  --accent-line: rgb(10 132 255 / 50%);
+  --success: #30d158;
+  --warning: #ff453a;
+  --caution: #ff9f0a;
+  --rail-width: 212px;
+  --bar-height: 76px;
   --stage-height: clamp(280px, 43dvh, 560px);
-  --radius: 8px;
-  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font: 14px/1.5 "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  --radius: 16px;
+  --group-radius: 12px;
+  --control-radius: 9px;
+  --shadow: inset 0 1px rgb(255 255 255 / 6%), 0 12px 32px rgb(0 0 0 / 34%);
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Mono", Menlo, Consolas, monospace;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
   background: var(--canvas);
-  scrollbar-color: #495163 var(--rail);
+  scrollbar-color: #555559 var(--panel);
+  scroll-padding-top: calc(var(--bar-height) + 12px);
 }
 
 *, *::before, *::after { box-sizing: border-box }
 body, h1, h2, h3, p, fieldset { margin: 0 }
-h1, h2, h3 { line-height: 1.3; font-weight: 650 }
+h1, h2, h3 { font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif; line-height: 1.3; font-weight: 650 }
 h1 { font-size: clamp(18px, 1.6vw, 24px) }
 h2 { font-size: 17px }
 h3 { font-size: 15px }
 small, .hint, footer { font-size: 12px; color: var(--muted) }
 .hint { margin-block: 8px }
 .hint svg, .modal p svg { vertical-align: middle }
-a { color: #ffb47d; text-underline-offset: 3px }
-::selection { background: var(--accent); color: var(--stage) }
+a { color: var(--link); text-underline-offset: 3px }
+::selection { background: var(--action); color: white }
 .hidden, [hidden] { display: none }
 button, select, input { font: inherit; color: inherit; max-width: 100%; min-width: 0 }
 button, select, input:not([type=checkbox],[type=range],[type=file]), .fileLinks a {
   min-height: 32px;
   border: 1px solid var(--control-line);
-  border-radius: 5px;
+  border-radius: var(--control-radius);
   background: var(--control);
   padding: 4px 8px;
 }
@@ -55,20 +64,38 @@ button, .fileLinks a {
 }
 button svg, .fileLinks svg { flex: none }
 button, select, summary, input[type=range], input[type=checkbox] { cursor: pointer }
-button:hover:enabled, .fileLinks a:hover { background: #282e3c; border-color: #637086 }
+:where(button:hover:enabled, .fileLinks a:hover) { filter: brightness(1.13) }
 button:disabled, select:disabled { opacity: .53; cursor: not-allowed }
-button:is(.primary,.exportAction), .dropArea button {
-  color: #1b1009;
-  background: var(--accent);
-  border-color: var(--accent);
+button:is(.primary,.exportAction), .dropArea button, .rail .shelfTools button.importVideo {
+  color: #fff;
+  background: var(--action);
+  border-color: var(--accent-line);
   font-weight: 650;
 }
-button:is(.primary,.exportAction):hover:enabled, .dropArea button:hover { background: #ffab6e; border-color: #ffab6e }
+button:is(.primary,.exportAction):hover:enabled, .dropArea button:hover, .rail .shelfTools button.importVideo:hover { background: #0070df; filter: none }
 button:is(.primary,.exportAction):disabled { color: var(--muted); background: var(--control); border-color: var(--line); opacity: .75 }
-button[aria-pressed=true], button.chosen, button.selected { color: #ffb781; background: var(--accent-bg); border-color: var(--accent-line) }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+button[aria-pressed=true], button.chosen, button.selected { color: var(--link); background: var(--accent-bg); border-color: var(--accent-line) }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px }
 input, progress { accent-color: var(--accent) }
-input[type=checkbox], input[type=range] { margin: 0 }
+input[type=checkbox], input[type=range] { appearance: none; margin: 0; padding: 0; flex: none }
+input[type=checkbox] { position: relative; width: 32px; height: 19px; border-radius: 99px; border: 1px solid var(--control-line); background: #545458 }
+input[type=checkbox]::before { content: ""; position: absolute; inset: 2px auto auto 2px; width: 13px; height: 13px; border-radius: 50%; background: white; box-shadow: 0 1px 3px #0005; transition: transform .14s }
+input[type=checkbox]:checked { background: var(--action) }
+input[type=checkbox]:checked::before { transform: translateX(13px) }
+input[type=range] { height: 22px; background: transparent; border: 0 }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(to right,var(--accent) var(--fill,0%),#555559 var(--fill,0%)); border-radius: 4px }
+@supports (width: attr(value type(<number>), 0)) {
+  input[type=range] {
+    --min: attr(min type(<number>), 0);
+    --max: attr(max type(<number>), 100);
+    --fill: clamp(0%,calc((attr(value type(<number>), 0) - var(--min)) * 100% / (var(--max) - var(--min))),100%);
+  }
+}
+input[type=range]::-moz-range-track { height: 4px; background: #555559; border-radius: 4px }
+input[type=range]::-moz-range-progress { height: 4px; background: var(--accent); border-radius: 4px }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 13px; height: 13px; margin-top: -4.5px; background: white; border-radius: 50%; box-shadow: 0 1px 4px #0008 }
+input[type=range]::-moz-range-thumb { width: 13px; height: 13px; background: white; border: 0; border-radius: 50%; box-shadow: 0 1px 4px #0008 }
+input:disabled { opacity: .5; cursor: not-allowed }
 summary { color: var(--ink); font-size: 13px; font-weight: 550; padding-block: 6px }
 summary::marker { color: var(--muted) }
 fieldset { padding: 0; border: 0; min-width: 0 }
@@ -82,15 +109,19 @@ fieldset { padding: 0; border: 0; min-width: 0 }
   padding: 24px 12px;
   overflow: auto;
   background: var(--rail);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
   border-right: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: 8px; padding-inline: 8px; font-size: 22px; font-weight: 700; letter-spacing: .06em }
-.brand i { display: grid; place-items: center; width: 32px; height: 32px; color: var(--accent); border: 1px solid var(--accent-line); border-radius: var(--radius) }
+.brand i { display: grid; place-items: center; width: 34px; height: 34px; color: white; background: linear-gradient(155deg,#52c9ed,#0a84ff 54%,#0052ab); box-shadow: inset 0 1px #ffffff38,0 3px 8px #0004; border-radius: var(--control-radius) }
 .brand svg { width: 20px; height: 20px }
 .rail nav { display: grid; gap: 4px; margin: 24px 0 }
 .rail button { width: 100%; justify-content: flex-start; background: transparent; border-color: transparent; color: var(--muted); gap: 8px; text-align: left }
-.rail button.active { background: var(--accent-bg); color: #ffb781; box-shadow: inset 2px 0 var(--accent) }
-.countBadge, .dockTabs em, .targets summary small { border-radius: 4px; padding: 0 4px; font: 11px/1.6 var(--mono); background: var(--control); color: var(--muted) }
+.rail nav svg { color: var(--link) }
+.rail nav button { min-height: 38px }
+.rail button.active { background: rgb(255 255 255 / 11%); color: var(--ink); font-weight: 600 }
+.countBadge, .dockTabs em, .targets summary small { border-radius: 99px; padding: 0 6px; font: 11px/1.6 var(--mono); background: var(--control); color: var(--muted) }
 .countBadge { margin-left: auto }
 .videoShelf { padding-top: 12px; border-top: 1px solid var(--line) }
 .videoShelf summary { font-size: 12px }
@@ -105,8 +136,10 @@ fieldset { padding: 0; border: 0; min-width: 0 }
 .rail .shelfEntry { min-width: 0; flex: 1; display: grid; gap: 0; justify-content: stretch; padding: 4px 6px }
 .shelfEntry span, .finishedInfo h2, .pathLine { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 .shelfEntry small { font-size: 10px }
-.shelfEntry [data-analyzed=true] { color: #a4d5bb }
-.reuseStatus { color: #a3e4bf; background: #182b25; border-radius: 4px; padding: 3px 7px }
+.shelfEntry [data-analyzed]::before { content: ""; display: inline-block; vertical-align: middle; width: 5px; height: 5px; border-radius: 50%; margin-right: 5px; background: var(--caution) }
+.shelfEntry [data-analyzed=true]::before { background: var(--success) }
+.shelfEntry [data-analyzed=true] { justify-self: start; padding-inline: 5px; background: rgb(48 209 88 / 12%); color: #82e99b; border-radius: 999px }
+.reuseStatus { color: var(--success); background: #15291b; border-radius: var(--control-radius); padding: 3px 7px }
 .rail .shelfRemove { width: 30px; justify-content: center; padding: 0; flex: none }
 @media (hover: hover) and (pointer: fine) {
   .shelfItem:not(:hover):not(:focus-within) .shelfRemove { opacity: 0 }
@@ -115,7 +148,7 @@ main { margin-left: var(--rail-width); max-width: 1920px; padding: 0 16px 8px }
 .topBar, .sectionHead, .finishedHead, .saveStatus, .historyline, footer {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
 }
-.topBar { min-height: 72px; padding-block: 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px }
+.topBar { position: sticky; top: 0; z-index: 3; height: var(--bar-height); padding-block: 10px; background: rgb(9 9 11 / 76%); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--line); margin-bottom: 16px }
 .sourceTitle, .editLayout > *, .historyline > *, .finishedInfo, .diskLocation label { min-width: 0 }
 .sourceTitle h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .topActions, .sourceMeta, .privateCheck, .actions, .inline, .chips, .fileLinks, .rotations, .layerRow, .transportRow, .markTools, .sigHead, .sigValues {
@@ -123,13 +156,13 @@ main { margin-left: var(--rail-width); max-width: 1920px; padding: 0 16px 8px }
 }
 .topActions { justify-content: flex-end; flex-shrink: 0 }
 .privateCheck, .sourceMeta, .rotations, .markTools, .transportRow, .validBand { font-size: 12px; color: var(--muted) }
-.sourceMeta { gap: 8px; margin-top: 4px }
-.sourceMeta span + span::before { content: "·"; margin-right: 8px; color: var(--muted) }
-.decodeChip { color: #cad3e2 }
+.sourceMeta { gap: 4px; margin-top: 4px }
+.sourceMeta span { background: rgb(118 118 128 / 15%); padding: 1px 7px; border-radius: 99px }
+.decodeChip { color: var(--ink) }
 .guide, .modalClose { width: 32px }
 .editLayout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 396px); gap: 12px; align-items: start }
 .card, .inspector, .finishedCard, .folderChoice {
-  min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
 }
 .card { padding: 16px }
 .sectionHead { margin-bottom: 12px }
@@ -161,10 +194,10 @@ footer { margin-block: 12px; font-size: 11px }
 .stage[data-hot*="肘"] [data-angle=elbow] > path,
 .stage[data-hot*="躯干"] [data-angle=trunk] > path { stroke: var(--warning) }
 .alertHud { position: absolute; z-index: 2; top: 8px; left: 8px; right: 8px; pointer-events: none }
-.alertHud button, .alertHud span { display: inline-flex; border-radius: 4px; font-size: 12px }
-.alertHud span { background: #101218dc; color: #c9d2df; padding: 4px 8px }
-.alertHud button { pointer-events: auto; background: #3a291df2; border-color: #dd9e59; color: #ffddb6; text-align: left }
-.alertHud.warning button { background: #43212bf2; color: #ffced5; border-color: var(--warning) }
+.alertHud button, .alertHud span { display: inline-flex; border-radius: 99px; font-size: 12px; backdrop-filter: blur(14px); box-shadow: var(--shadow) }
+.alertHud span { background: #18181bdd; color: var(--ink); padding: 4px 10px; border: 1px solid var(--control-line) }
+.alertHud button { pointer-events: auto; background: #34280ee8; border-color: var(--caution); color: #ffdaa0; text-align: left }
+.alertHud.warning button { background: #391e1be8; color: #ffbeb9; border-color: var(--warning) }
 .worldPane { display: flex; flex-direction: column; min-width: 0; height: var(--stage-height); padding: 8px 12px; background: var(--stage); overflow: auto }
 .worldPane h2 { font-size: 13px }
 .inspectSurface { display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items: center; flex: 1; min-height: 72px; position: relative; background: var(--stage) }
@@ -183,9 +216,12 @@ footer { margin-block: 12px; font-size: 11px }
 .dropArea p { font-size: 13px; color: var(--muted) }
 .dropArea button { padding-inline: 16px; margin-block: 4px }
 .transport, .markTools, .signals, .saveStatus { padding: 8px 12px; border-top: 1px solid var(--line) }
-.timeSlider { display: block; width: 100%; height: 16px }
-.transportRow { gap: 4px }
-.transportRow button { min-width: 32px }
+.transport { background: linear-gradient(#242426,#19191b); box-shadow: inset 0 1px var(--line) }
+.timeSlider { display: block; width: 100% }
+.transportRow { gap: 5px }
+.transportRow button { min-width: 32px; border-color: transparent; background: transparent }
+.transportRow button:first-child { border-radius: 50%; background: var(--ink); color: var(--stage) }
+.transportRow button[aria-pressed=true] { color: var(--link); background: var(--accent-bg) }
 .transportRow output { color: var(--ink); margin-inline: 4px; font: 600 14px var(--mono) }
 .transportRow output small { font: 12px var(--mono) }
 .transportSpacer { flex: 1 }
@@ -194,6 +230,8 @@ footer { margin-block: 12px; font-size: 11px }
 .validBand svg { min-width: 56px; height: 8px; flex: 1; border-radius: 4px; background: var(--control); cursor: pointer }
 .validBand button { font-size: 12px }
 .layerRow, .validBand { margin-top: 4px }
+.chips button, .layerRow button, .calibrationToggle { border-radius: 99px; min-height: 28px; padding-inline: 10px }
+.validBand rect { fill: var(--success) }
 .markTools { background: var(--control); color: var(--ink) }
 .markTools select { max-width: 100% }
 .calibrationPanel > small { display: block; padding: 4px 12px 8px; background: var(--control) }
@@ -205,47 +243,44 @@ footer { margin-block: 12px; font-size: 11px }
 .signals { font-size: 12px }
 .sigHead { justify-content: space-between }
 .sigHead b { font-size: 14px }
-.sigValues { gap: 16px; margin-top: 4px }
-.sigValues span { border-bottom: 2px solid; font: 600 14px/1.6 var(--mono) }
-.signals svg, .chart { display: block; width: 100%; cursor: crosshair; border-radius: 4px; background: var(--rail) }
+.sigValues { display: grid; grid-template-columns: repeat(auto-fit,minmax(86px,1fr)); gap: 6px; margin-top: 8px }
+.sigValues span { background: var(--control); border-left: 3px solid; border-radius: var(--control-radius); padding: 8px; font: 600 14px/1.6 var(--mono) }
+.signals svg, .chart { display: block; width: 100%; cursor: crosshair; border-radius: var(--group-radius); background: #101012; border: 1px solid var(--line) }
 .signals svg { height: 96px; margin-block: 8px }
 .signals .backTrace svg { height: 56px }
-.backTrace path { stroke: #a78bfa }
+.backTrace path { stroke: #ac8fff }
 .faultPin { cursor: pointer }
 .faultPin:focus-visible circle { stroke: var(--accent); stroke-width: 2px }
 .chart { margin-block: 8px }
 .chart text { font: 11px var(--mono); fill: var(--muted) }
 .chart line[stroke-dasharray] { stroke: var(--control-line) }
-.inspector { position: sticky; top: 12px; overflow: clip }
-.dockTabs { display: flex; padding-inline: 4px; border-bottom: 1px solid var(--line) }
-.dockTabs button {
-  flex: 1; min-height: 40px; padding-inline: 4px; background: transparent; color: var(--muted);
-  border: 0; border-bottom: 2px solid transparent; border-radius: 0; white-space: nowrap;
-}
-.dockTabs button[aria-selected=true] { border-bottom-color: var(--accent); color: var(--ink); font-weight: 650 }
+.inspector { position: sticky; top: calc(var(--bar-height) + 12px); overflow: clip }
+.stageModes, .dockTabs, .switch, .archiveTabs { display: flex; align-items: stretch; gap: 2px; padding: 3px; border-radius: 10px; background: rgb(118 118 128 / 22%) }
+:is(.stageModes,.dockTabs,.switch,.archiveTabs) button { flex: 1 1 auto; min-height: 30px; border: 1px solid transparent; background: transparent; color: var(--muted); white-space: nowrap; padding-inline: 7px }
+:is(.stageModes,.dockTabs,.switch,.archiveTabs) button:is([aria-selected=true],[aria-pressed=true],.selected) { color: white; background: rgb(99 99 104 / 72%); border-color: transparent; border-radius: 8px; font-weight: 600; box-shadow: 0 2px 6px #0005,inset 0 1px #ffffff26 }
+.dockTabs { margin: 10px 10px 0 }
 .dockTabs button:focus-visible { outline-offset: -3px }
-.dockTabs em { background: var(--accent-bg); color: #ffb781 }
-.dockBody { max-height: calc(100dvh - 144px); min-height: 180px; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable }
+.dockTabs em { background: var(--control); color: var(--ink) }
+.dockBody { max-height: calc(100dvh - var(--bar-height) - 78px); min-height: 120px; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable }
 .dockBody > section { padding: 16px }
 .dockBody :is(h2,h3) { margin-bottom: 12px }
-.dockEmpty { padding: 16px 0; font-size: 13px; color: var(--muted) }
+.dockEmpty { padding: 16px; border-radius: var(--group-radius); background: linear-gradient(#212123,#1d1d1f); border: 1px solid var(--line); font-size: 13px; color: var(--muted) }
 .dockEmpty h3 { color: var(--ink) }
 .dockEmpty > svg { margin-bottom: 8px; color: var(--accent) }
 .dockEmpty button { margin-top: 12px }
 .alertPanel, .config, .metricExtra, .detailView, .editor { font-size: 13px }
 .alertPanel label { display: flex; align-items: center; gap: 8px; color: var(--muted) }
 .alertPanel ol { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px }
-.alertPanel li { padding: 8px 12px; border: 1px solid var(--line); border-left: 3px solid #e8ab57; border-radius: 4px; background: var(--control) }
+.alertPanel li { padding: 10px 12px; border: 1px solid var(--line); border-left: 3px solid var(--caution); border-radius: var(--group-radius); background: var(--control) }
 .alertPanel li.warning { border-left-color: var(--warning) }
 .alertPanel p { margin-block: 8px; overflow-wrap: anywhere; color: var(--muted) }
 .alertPeak { width: 100%; justify-content: space-between; padding: 0; border: 0; background: transparent; text-align: left }
-.alertPeak time { color: var(--accent); white-space: nowrap; font: 12px var(--mono) }
-.alertPanel p.reviewClear { color: #9ee2c0; background: #182b25; padding: 8px; border-radius: 4px }
-.alertPanel details, .targets, .editor, .metricExtra, .detailView { padding-top: 8px; margin-top: 12px; border-top: 1px solid var(--line) }
+.alertPeak time { color: var(--link); white-space: nowrap; font: 12px var(--mono) }
+.alertPanel p.reviewClear { color: var(--success); background: #15291b; padding: 8px; border-radius: var(--control-radius) }
+.alertPanel details, .targets, .editor, .metricExtra, .detailView { background: #202022; padding: 6px 10px; margin-top: 10px; border: 1px solid var(--line); border-radius: var(--group-radius) }
 .config fieldset { margin-bottom: 16px }
 .config legend { font-weight: 600; margin-bottom: 8px }
-.switch { display: flex; gap: 4px }
-.switch button { flex: 1 }
+.switch button { flex: 1; white-space: normal }
 .switch svg { width: 14px; height: 14px }
 .targets summary { display: flex; align-items: center; gap: 8px }
 .targets summary svg:last-child { margin-left: auto }
@@ -257,23 +292,26 @@ footer { margin-block: 12px; font-size: 11px }
 .detailView canvas { touch-action: none }
 .bounds { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px }
 .chips, .actions, .quality button { margin-block: 8px }
-.quality, .statrow, .fact, .notice, .error, .progress { border-radius: 5px; padding: 8px 12px; margin-block: 8px }
+.quality, .statrow, .fact, .notice, .error, .progress { border-radius: var(--group-radius); padding: 10px 12px; margin-block: 8px }
 .quality, .statrow { background: var(--control); border: 1px solid var(--line) }
 .quality p, .quality button { font-size: 12px; text-align: left }
-.quality strong { color: #ffbf8e }
+.quality strong { color: var(--ink); font-size: 22px }
 .statrow, .fact, .notice, .progress { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
-.statrow { justify-content: space-between }
-.statrow strong { display: block; font: 600 22px var(--mono) }
+.statrow { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; background: none; border: 0; padding: 0 }
+.statrow > div { align-self: stretch; padding: 10px; border-radius: var(--group-radius); background: var(--control) }
+.statrow strong { display: block; font: 650 22px var(--mono); color: var(--ink) }
 .statrow em { font-size: 12px }
 .fact { flex-wrap: nowrap; align-items: flex-start }
 .fact svg { flex: none }
-.fact, .notice, .progress { background: var(--accent-bg); color: #f6ccad; font-size: 13px }
+.fact, .notice, .progress { background: var(--accent-bg); color: #c5e1ff; font-size: 13px }
 .notice { justify-content: space-between; flex-wrap: nowrap }
 .notice button { flex: none }
-.error, [role=alert] { background: #382028; color: #ffb6c3; overflow-wrap: anywhere }
+.error, [role=alert] { background: #38201e; color: #ffb9b4; overflow-wrap: anywhere }
 .videoCard > :is(.progress,.error) { margin: 8px 12px }
 .progress progress { flex: 1 }
+.metriclist { background: rgb(118 118 128 / 12%); border-radius: var(--group-radius); padding-inline: 8px }
 .metriclist button { width: 100%; justify-content: space-between; text-align: left; background: transparent; border: 0; border-radius: 0; border-bottom: 1px solid var(--line); padding-block: 8px }
+.metriclist button:last-child { border-bottom: 0 }
 .metriclist button b { margin-left: auto; text-align: right }
 .metriclist small { display: block }
 .metriclist b small { display: inline }
@@ -283,22 +321,20 @@ footer { margin-block: 12px; font-size: 11px }
 .historyCard > h2 { margin-bottom: 12px }
 .historyline button:first-child { justify-content: flex-start; text-align: left; flex-wrap: wrap; overflow-wrap: anywhere }
 .historyline button:last-child { flex: none }
-.scrim { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 16px; background: rgb(5 7 11 / 80%) }
-.modal { width: min(100%,520px); max-height: calc(100dvh - 32px); padding: 24px; overflow: auto; overscroll-behavior: contain }
+.scrim { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / 62%); backdrop-filter: blur(6px) }
+.modal { width: min(100%,520px); max-height: calc(100dvh - 32px); padding: 24px; overflow: auto; overscroll-behavior: contain; border-radius: 20px; background: rgb(32 32 34 / 95%); box-shadow: inset 0 1px var(--line), 0 24px 80px #000a }
 .modal p { margin-block: 12px }
 .modalClose { float: right; margin-left: 8px }
 .exportModal { width: min(100%,680px) }
 .exportPanel select { margin-block: 8px }
 .exportPanel progress { width: 100% }
 .exportPreview, .finishedCard video { display: block; width: 100%; object-fit: contain; background: var(--stage) }
-.exportPreview { max-height: 40dvh; border-radius: 4px; margin-block: 12px }
-.archiveTabs { display: flex; gap: 4px; margin-block: 12px; border-bottom: 1px solid var(--line) }
-.archiveTabs button { padding: 6px 12px; background: transparent; color: var(--muted); border: 0; border-bottom: 2px solid transparent; border-radius: 0 }
-.archiveTabs button[aria-pressed=true] { color: var(--ink); border-bottom-color: var(--accent) }
+.exportPreview { max-height: 40dvh; border-radius: var(--group-radius); margin-block: 12px }
+.archiveTabs { width: fit-content; max-width: 100%; margin-block: 12px }
 .finishedInfo p, .fileActions, .folderChoice { font-size: 12px; color: var(--muted) }
 .finishedGrid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(740px,100%),1fr)); gap: 12px; margin-top: 12px }
 .finishedCard { display: grid; grid-template-columns: clamp(172px,18vw,256px) minmax(0,1fr); overflow: clip; align-items: center; padding: 12px; gap: 16px }
-.finishedCard video { aspect-ratio: 16/10; border-radius: 5px }
+.finishedCard video { aspect-ratio: 16/10; border-radius: var(--group-radius) }
 .finishedInfo h2 { margin-bottom: 4px; font-size: 15px }
 .folderChoice { padding: 6px 10px }
 .diskLocation, .folderBar, .folderChoice strong { display: flex; align-items: center; gap: 6px }
@@ -317,15 +353,15 @@ input.pathLine:not(:focus) { background: transparent; border-color: transparent;
 .linkDisclosure summary { padding: 4px; font-size: 12px; color: var(--muted) }
 .linkDisclosure[open] { display: flex; align-items: center; gap: 4px }
 .fileLinks .removeExport { margin-left: auto }
-.fileLinks button[title="用系统默认播放器打开"], .fileLinks button[title="用系统播放器打开"] { border-color: var(--accent-line); color: #ffbc8b; background: var(--accent-bg) }
-.fileLinks .removeExport, .deleteExportConfirm button:last-child { color: #ffacb9 }
-.deleteExportConfirm { padding: 8px; border: 1px solid #854650; border-radius: 4px }
+.fileLinks button[title="用系统默认播放器打开"], .fileLinks button[title="用系统播放器打开"] { border-color: var(--accent-line); color: var(--link); background: var(--accent-bg) }
+.fileLinks .removeExport, .deleteExportConfirm button:last-child { color: #ff9991 }
+.deleteExportConfirm { padding: 8px; border: 1px solid var(--warning); border-radius: var(--control-radius) }
 .deleteExportConfirm span { display: block; overflow-wrap: anywhere }
 .deleteExportConfirm button { margin: 8px 8px 0 0 }
 .finishedEmpty { display: grid; justify-items: center; gap: 8px; padding: 24px; color: var(--muted); text-align: center }
 
 @media (max-width: 1150px) {
-  :root { --rail-width: 152px }
+  :root { --rail-width: 180px }
   .rail { padding-inline: 8px }
   main { padding-inline: 12px }
   .editLayout { grid-template-columns: minmax(0,1fr) minmax(272px,32%); gap: 8px }
@@ -349,7 +385,7 @@ input.pathLine:not(:focus) { background: transparent; border-color: transparent;
   .rail { padding: 8px }
   .rail nav { gap: 4px }
   .rail nav button { padding-inline: 4px; gap: 4px; font-size: 12px }
-  .topBar { align-items: flex-start; flex-direction: column; gap: 8px; min-height: auto }
+  .topBar { align-items: flex-start; flex-direction: column; gap: 8px; height: auto }
   .sourceTitle, .topActions { width: 100% }
   .topActions { justify-content: flex-start; gap: 4px }
   .topActions button, .privateCheck { font-size: 12px }
@@ -367,11 +403,25 @@ input.pathLine:not(:focus) { background: transparent; border-color: transparent;
   .rail .shelfTools button { width: auto }
   .finishedCard { grid-template-columns: minmax(0,1fr); gap: 8px }
   .finishedCard video { max-height: 160px }
+  .folderBar, .finishedHead, footer { flex-wrap: wrap }
+  .folderBar .pathLine { min-width: 100px }
 }
 @media (any-pointer: coarse) {
   .rail .shelfRemove { opacity: 1; width: 40px; min-height: 40px }
   .folderBar button, .fileActions :is(button,a) { min-height: 36px }
 }
 @media (prefers-reduced-motion: reduce) {
-  .angleCapsule { transition: none }
+  .angleCapsule, input[type=checkbox]::before { transition: none }
+}
+@media (prefers-contrast: more) {
+  :root { --line: #717175; --control-line: #929296; --muted: #d3d3d6; --link: #acd6ff }
+  :focus-visible { outline-width: 3px }
+}
+@media (forced-colors: active) {
+  input[type=checkbox], input[type=range] { appearance: auto }
+  input[type=checkbox]::before { display: none }
+  input[type=range]::-webkit-slider-thumb { appearance: auto; background: ButtonText }
+  input[type=range]::-webkit-slider-runnable-track { background: GrayText }
+  :is(button.active,button.chosen,button.selected,button[aria-pressed=true],button[aria-selected=true]) { outline: 1px solid Highlight; outline-offset: -2px }
+  :is(button,input,select,summary,a):focus-visible { outline: 3px solid Highlight }
 }

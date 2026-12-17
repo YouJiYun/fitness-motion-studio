@@ -4,7 +4,7 @@ import {visible,phase,type Frame,type Rep,type Settings} from './engine'
 import {descent,joints} from './sync'
 import {faultPins,activatePeak} from './fault-pins'
 import type {MotionAlert} from './alerts'
-export const colors={hip:'#FBBF24',knee:'#34D399',ankle:'#60A5FA',shoulder:'#FBBF24',elbow:'#2DD4BF',trunk:'#818CF8'}
+import {colors,pro} from './palette'
 const names={hip:'髋',knee:'膝',ankle:'踝',shoulder:'肩',elbow:'肘',trunk:'躯干'}
 export function Angles({frame:f,w,h,side,upper}:{frame?:Frame;w:number;h:number;side:number;upper:boolean}){
   if(!f||f.people!==1||!w||!h)return null
@@ -26,7 +26,7 @@ export function Angles({frame:f,w,h,side,upper}:{frame?:Frame;w:number;h:number;
     let ly=Math.max(bh,Math.min(h-1,y+Math.sin(bisect)*(gutter+bh*.5)+bh*.5))
     for(const q of boxes)if(Math.abs(q.x-lx)<bw&&Math.abs(q.y-ly)<bh)ly=Math.min(h-1,Math.max(bh,q.y+(ly>=q.y?bh:-bh)))
     boxes.push({x:lx,y:ly})
-    return <g key={k} data-angle={k} stroke={colors[k]}><path d={`M${x1} ${y1} A${radius} ${radius} 0 0 ${delta>0?1:0} ${x2} ${y2}`} fill="none" strokeWidth={font*.16}/><g className="angleCapsule" style={{transform:`translate(${lx}px,${ly-bh}px)`}}><rect width={bw} height={bh} rx={font*.32} fill="#11242b" strokeWidth={font*.07}/><text x={font*.28} y={bh-font*.28} stroke="none" fill={colors[k]} fontSize={font}>{names[k]} {f.estimated?.[k]?'≈':''}{Math.round(v)}°</text></g></g>
+    return <g key={k} data-angle={k} stroke={colors[k]}><path d={`M${x1} ${y1} A${radius} ${radius} 0 0 ${delta>0?1:0} ${x2} ${y2}`} fill="none" strokeWidth={font*.16}/><g className="angleCapsule" style={{transform:`translate(${lx}px,${ly-bh}px)`}}><rect width={bw} height={bh} rx={font*.52} fill={pro.capsule} strokeWidth={font*.06}/><text x={font*.28} y={bh-font*.28} stroke="none" fill={colors[k]} fontWeight={600} fontSize={font}>{names[k]} {f.estimated?.[k]?'≈':''}{Math.round(v)}°</text></g></g>
   })}</>
 }
 export function Signals({frames,time,frame,reps,settings,duration,seek,upper,alerts=[],faultSeek=seek}:{frames:Frame[];time:number;frame?:Frame;reps:Rep[];settings:Settings;duration:number;seek:(n:number)=>void;upper:boolean;setUpper:(b:boolean)=>void;alerts?:MotionAlert[];faultSeek?:(n:number)=>void}){
@@ -44,8 +44,8 @@ export function Signals({frames,time,frame,reps,settings,duration,seek,upper,ale
     <div className="sigValues">{keys.map(k=><span key={k} style={{borderColor:colors[k]}}>{names[k]} {frame?.values[k]==null?'—':`${frame.estimated?.[k]?'≈':''}${frame.values[k]!.toFixed(1)}°`}</span>)}</div>
     <svg viewBox="0 0 600 110" preserveAspectRatio="none" role="group" aria-label="同一时轴三条关节角度曲线" onClick={e=>{const b=e.currentTarget.getBoundingClientRect();seek((e.clientX-b.left)/b.width*duration)}}>
       {pins.map(p=><g key={p.alert.id}><rect x={p.start} width={Math.max(1,p.end-p.start)} height="103" fill={p.color} opacity={time>=p.alert.start&&time<=p.alert.end?.23:.12}/><line x1={p.start} x2={p.end} y1="1" y2="1" stroke={p.color}/></g>)}
-      {[0,90,180].map(v=><g key={v}><line x2="600" y1={94-v*.43} y2={94-v*.43} stroke="#313746"/><text x="2" y={90-v*.43} fill="#a6aec2" fontSize="9">{v}°</text></g>)}{paths.map(({k,d,estimate},i)=><path key={i} d={d} fill="none" stroke={colors[k]} strokeDasharray={estimate?'3 2':undefined} strokeWidth="2"/>)}<line x1={time/duration*600} x2={time/duration*600} y2="103" stroke="white"/>
-      {pins.map((p,i)=><g role="button" tabIndex={0} key={p.alert.id} className="faultPin" aria-label={`${p.label}，跳到 ${p.alert.peak.toFixed(2)} 秒`} onClick={e=>activatePeak(e,p.alert.peak,faultSeek)} onKeyDown={e=>activatePeak(e,p.alert.peak,faultSeek)}><title>{p.alert.evidence} · {p.alert.rule} · {p.alert.peak.toFixed(2)} s</title><circle cx={p.x} cy={p.y} r="7" fill="transparent"/><circle cx={p.x} cy={p.y} r="3.5" stroke="#11151d" fill={p.color}/>{(i===0||Math.abs(p.x-pins[i-1].x)>36)&&<text x={p.x>557?p.x-5:p.x+5} textAnchor={p.x>557?'end':'start'} y={p.y+3} fill={p.color} fontSize="9">{p.label}</text>}</g>)}
+      {[0,90,180].map(v=><g key={v}><line x2="600" y1={94-v*.43} y2={94-v*.43} stroke="#343436"/><text x="2" y={90-v*.43} fill="#AEAEB2" fontSize="9">{v}°</text></g>)}{paths.map(({k,d,estimate},i)=><path key={i} d={d} fill="none" stroke={colors[k]} strokeDasharray={estimate?'3 2':undefined} strokeWidth="2"/>)}<line x1={time/duration*600} x2={time/duration*600} y2="103" stroke="white"/>
+      {pins.map((p,i)=><g role="button" tabIndex={0} key={p.alert.id} className="faultPin" aria-label={`${p.label}，跳到 ${p.alert.peak.toFixed(2)} 秒`} onClick={e=>activatePeak(e,p.alert.peak,faultSeek)} onKeyDown={e=>activatePeak(e,p.alert.peak,faultSeek)}><title>{p.alert.evidence} · {p.alert.rule} · {p.alert.peak.toFixed(2)} s</title><circle cx={p.x} cy={p.y} r="7" fill="transparent"/><circle cx={p.x} cy={p.y} r="3.5" stroke="#141418" fill={p.color}/>{(i===0||Math.abs(p.x-pins[i-1].x)>36)&&<text x={p.x>557?p.x-5:p.x+5} textAnchor={p.x>557?'end':'start'} y={p.y+3} fill={p.color} fontSize="9">{p.label}</text>}</g>)}
     </svg>
     <small>≈ / 空心关节：含遮挡推断。曲线包含已启用的估计值，不是全部直接观测。</small>
     {frame?.spineNodes&&<small> 髋：参考链尾段与股骨夹角（{frame.spineCalibrated?'体表校准':'中立参考'}，非实测椎骨）。</small>}

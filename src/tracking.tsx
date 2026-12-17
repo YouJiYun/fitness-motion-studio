@@ -91,8 +91,8 @@ export function useTracking({sourceKey,video,frame,time,fix,marks,onMarks}:Input
   const cursor=enabled?marks.filter(m=>Math.abs(time-m.t)<.05).at(-1):undefined
   const bar=preview&&Math.abs(time-preview.t)<.025?preview.b:cursor?.bar,w=video?.videoWidth??0,h=video?.videoHeight??0
   const overlay=enabled&&w>0&&h>0?<svg className="trackingOverlay overlay" viewBox={`0 0 ${w} ${h}`} aria-hidden="true" style={{pointerEvents:'none'}}>
-    {bar&&<g fill="none" stroke="#54f5fa"><line x1={bar.left.x*w} y1={bar.left.y*h} x2={bar.right.x*w} y2={bar.right.y*h} vectorEffect="non-scaling-stroke" strokeWidth="2"/>{[bar.left,bar.right,bar.center].map((p,i)=><circle key={i} cx={p.x*w} cy={p.y*h} r={Math.max(w,h)*.009} vectorEffect="non-scaling-stroke" strokeWidth="2" stroke={i===2?'#ffbb44':undefined}/>)}</g>}
-    {mode!=='bar'&&frame?.people===1&&names.map((n,i)=>{const p=frame.points[27+i];return visible(p)&&<circle key={n} cx={p.x*w} cy={p.y*h} r={Math.max(w,h)*.007} fill={p.manual?'#ffbb44':i%2?'#82baff':'#68efbd'}/>})}
+    {bar&&<g fill="none" stroke="#64D2FF"><line x1={bar.left.x*w} y1={bar.left.y*h} x2={bar.right.x*w} y2={bar.right.y*h} vectorEffect="non-scaling-stroke" strokeWidth="2"/>{[bar.left,bar.right,bar.center].map((p,i)=><circle key={i} cx={p.x*w} cy={p.y*h} r={Math.max(w,h)*.009} vectorEffect="non-scaling-stroke" strokeWidth="2" stroke={i===2?'#FF9F0A':undefined}/>)}</g>}
+    {mode!=='bar'&&frame?.people===1&&names.map((n,i)=>{const p=frame.points[27+i];return visible(p)&&<circle key={n} cx={p.x*w} cy={p.y*h} r={Math.max(w,h)*.007} fill={p.manual?'#FF9F0A':i%2?'#5AC8FA':'#30D158'}/>})}
   </svg>:null
   const tools=enabled?<div className="calibrationPanel"><div className="markTools"><select aria-label="标记类型" value={mode} onChange={e=>{reset();setMode(e.target.value)}}><option value="bar">新增或修正片心</option>{names.map((n,i)=><option key={i} value={i+27}>{n}</option>)}</select><button disabled={!video?.videoWidth} onClick={locate}>自动找杆中心</button><button onClick={()=>{reset();onMarks([]);tell('轨迹已清除。')}}>清除轨迹</button></div><small role="status">{msg}</small></div>:null
   return {enabled,toggle,click,overlay,tools}

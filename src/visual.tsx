@@ -38,9 +38,9 @@ export function Skeleton({frame,w,h,side=0,upper=false,backAlert=false}:{frame?:
   const bone=(a:number,b:number)=>`M${p[a].x*w},${p[a].y*h} L${p[b].x*w},${p[b].y*h}`
   return <svg className="overlay" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
     <path d={bones.map(([a,b])=>bone(a,b)).join(' ')} className="motionHalo" vectorEffect="non-scaling-stroke"/>
-    {bones.map(([a,b])=><path key={`${a}-${b}`} d={bone(a,b)} fill="none" stroke="#F1F5F9" strokeLinecap="round" opacity={estimated(a)||estimated(b)?.78:a%2!==side?.95:.48} strokeDasharray={estimated(a)||estimated(b)?'2 2':undefined} vectorEffect="non-scaling-stroke" strokeWidth={a%2!==side?2:1.2}/>)}
-    {nodes&&<g data-spine={frame.spineCalibrated?'contour':'neutral'}><title>髋至肩五点参考链，非实测椎骨</title><path d={spinePath(nodes,w,h)} className="motionHalo" vectorEffect="non-scaling-stroke"/><path d={spinePath(nodes,w,h)} stroke={color} strokeWidth="2.8" fill="none" vectorEffect="non-scaling-stroke"/>{head&&<path d={`M${nodes[4].x*w},${nodes[4].y*h} L${head.x*w},${head.y*h}`} stroke={color} strokeWidth="1.6" vectorEffect="non-scaling-stroke"/>}{nodes.map((q,i)=><circle key={i} cx={q.x*w} cy={q.y*h} r={Math.max(w,h)*.0042} stroke="#102231" fill={color}/>)}</g>}
-    {ids.filter(draw).map(i=><circle key={i} data-joint={i} cx={p[i].x*w} cy={p[i].y*h} r={Math.max(w,h)*.0035} stroke={estimated(i)?'#e4edf5':'#152728'} fill={estimated(i)?'none':'#F1F5F9'}/>)}
+    {bones.map(([a,b])=><path key={`${a}-${b}`} d={bone(a,b)} fill="none" stroke="#F5F5F7" strokeLinecap="round" opacity={estimated(a)||estimated(b)?.78:a%2!==side?.95:.48} strokeDasharray={estimated(a)||estimated(b)?'2 2':undefined} vectorEffect="non-scaling-stroke" strokeWidth={a%2!==side?2:1.2}/>)}
+    {nodes&&<g data-spine={frame.spineCalibrated?'contour':'neutral'}><title>髋至肩五点参考链，非实测椎骨</title><path d={spinePath(nodes,w,h)} className="motionHalo" vectorEffect="non-scaling-stroke"/><path d={spinePath(nodes,w,h)} stroke={color} strokeWidth="2.8" fill="none" vectorEffect="non-scaling-stroke"/>{head&&<path d={`M${nodes[4].x*w},${nodes[4].y*h} L${head.x*w},${head.y*h}`} stroke={color} strokeWidth="1.6" vectorEffect="non-scaling-stroke"/>}{nodes.map((q,i)=><circle key={i} cx={q.x*w} cy={q.y*h} r={Math.max(w,h)*.0042} stroke="#141418" fill={color}/>)}</g>}
+    {ids.filter(draw).map(i=><circle key={i} data-joint={i} cx={p[i].x*w} cy={p[i].y*h} r={Math.max(w,h)*.0035} stroke={estimated(i)?'#EBEBF5':'#141418'} fill={estimated(i)?'none':'#F5F5F7'}/>)}
     <Angles frame={frame} w={w} h={h} side={side} upper={upper}/>
   </svg>
 }
@@ -64,7 +64,7 @@ export function World({frame,reason,action,act,backAlert=false}:{frame?:Frame;re
     if(ear!=null&&p)headLink=`M${tip.x},${tip.y} L${p[ear].join(',')}`
   }
   return <section className="worldPane" aria-label="三维骨架视图"><h2>三维骨架 {raw?.some(p=>p.inferred)&&<small>≈ 含短窗时序估计</small>}</h2><div className="inspectSurface">{available?<svg role="img" aria-label="可旋转三维骨架" viewBox={`${left+(w-extent)/2} ${top+(h-extent)/2} ${extent} ${extent}`}>
-    {p&&links.filter(([i,j])=>ok(i)&&ok(j)).map(([i,j])=><line key={`${i}-${j}`} x1={p[i][0]} y1={p[i][1]} x2={p[j][0]} y2={p[j][1]} stroke="#F1F5F9" strokeWidth={i===11&&j===23||i===12&&j===24?.6:2}/>)}{p&&p.map(([x,y],i)=>ok(i)&&<circle key={i} cx={x} cy={y} r="2.2" fill="#fff"/>)}{backPath&&<g stroke={color}><path d={backPath} fill="none" strokeWidth="2.5"/><path d={headLink} fill="none" strokeWidth="1.5"/>{worldNodes.map(({x,y},i)=><circle key={i} cx={x} cy={y} r="2" fill={color}/>)}</g>}
+    {p&&links.filter(([i,j])=>ok(i)&&ok(j)).map(([i,j])=><line key={`${i}-${j}`} x1={p[i][0]} y1={p[i][1]} x2={p[j][0]} y2={p[j][1]} stroke="#F5F5F7" strokeWidth={i===11&&j===23||i===12&&j===24?.6:2}/>)}{p&&p.map(([x,y],i)=>ok(i)&&<circle key={i} cx={x} cy={y} r="2.2" fill="#fff"/>)}{backPath&&<g stroke={color}><path d={backPath} fill="none" strokeWidth="2.5"/><path d={headLink} fill="none" strokeWidth="1.5"/>{worldNodes.map(({x,y},i)=><circle key={i} cx={x} cy={y} r="2" fill={color}/>)}</g>}
   </svg>:<div className="worldEmpty"><b>{reason}</b>{action&&<button onClick={act}>{action}</button>}</div>}</div>{available&&<div className="rotations"><label>旋转<input type="range" min="-180" max="180" value={yaw} onChange={e=>rotate(+e.target.value)}/></label><label>俯仰<input type="range" min="-60" max="60" value={pitch} onChange={e=>tilt(+e.target.value)}/></label></div>}<p className="hint">{available&&`采样 ${frame!.t.toFixed(3)} s · `}参考链将二维体表变化示意投影到躯干平面，不是实测三维脊椎。</p></section>
 }
 export function Plot({frames,metric,time,duration,seek}:{frames:Frame[];metric:Metric;time:number;duration:number;seek:(n:number)=>void}){
@@ -73,8 +73,8 @@ export function Plot({frames,metric,time,duration,seek}:{frames:Frame[];metric:M
   let prev=-Infinity
   const path=frames.map(f=>{const v=f.values[metric];if(v===null){prev=-Infinity;return ''}const cmd=f.t-prev>.32?'M':'L';prev=f.t;return `${cmd}${x(f.t)},${y(v)}`}).join(' ')
   return <div><svg viewBox="0 0 600 130" className="chart" role="img" aria-label={`${metrics[metric][0]}随时间变化；使用视频进度条定位`} onClick={e=>{const box=e.currentTarget.getBoundingClientRect();seek(Math.max(0,Math.min(duration,((e.clientX-box.left)/box.width*600-38)/534*duration)))}}>
-    {[0,.5,1].map(n=><g key={n}><line x1="38" x2="572" y1={18+88*n} y2={18+88*n} stroke="#dce4e8" strokeDasharray="3 4"/><text x="1" y={22+88*n}>{vals.length?(high-(high-low)*n).toFixed(metric==='depth'||metric==='width'||metric==='offset'?1:0):'—'}</text></g>)}
-    <path d={path} fill="none" stroke="#08836c" strokeWidth="2.4"/>{frames.length>0&&<line x1={x(time)} x2={x(time)} y1="8" y2="106" stroke="#ee9c59"/>}
+    {[0,.5,1].map(n=><g key={n}><line x1="38" x2="572" y1={18+88*n} y2={18+88*n} stroke="#38383A" strokeDasharray="3 4"/><text x="1" y={22+88*n}>{vals.length?(high-(high-low)*n).toFixed(metric==='depth'||metric==='width'||metric==='offset'?1:0):'—'}</text></g>)}
+    <path d={path} fill="none" stroke="#64D2FF" strokeWidth="2.4"/>{frames.length>0&&<line x1={x(time)} x2={x(time)} y1="8" y2="106" stroke="#F5F5F7"/>}
     <text x="38" y="125">0 s</text><text x="539" y="125">{duration.toFixed(1)} s</text>
   </svg>{!vals.length&&<small>暂无可用测量，不以零代替缺失。</small>}</div>
 }

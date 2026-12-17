@@ -1,3 +1,4 @@
+import {trailColor} from './export-overlay'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import type {Sample,Rep} from './engine'
 import {loadBarTrack,storeBarTrack,type Mark} from './device'
@@ -83,7 +84,7 @@ export function BarTrail({points,time,w,h,rep}:{points:readonly BarPoint[];time:
     const prev=points[i-2]&&!a.start?points[i-2]:a,next=points[i+1]&&!points[i+1].start?points[i+1]:p
     const control=(lo:number,hi:number,v:number)=>Math.max(Math.min(lo,hi),Math.min(Math.max(lo,hi),v))
     const x1=control(a.x,p.x,a.x+(p.x-prev.x)/6)*w,y1=control(a.y,p.y,a.y+(p.y-prev.y)/6)*h,x2=control(a.x,p.x,p.x-(next.x-a.x)/6)*w,y2=control(a.y,p.y,p.y-(next.y-a.y)/6)*h
-    const speed=Math.abs(next.y-prev.y)/Math.max(.001,next.t-prev.t),color=speed<.10?'#F97316':speed<.35?'#FACC15':speed<.65?'#22D3EE':'#4ADE80'
+    const speed=Math.abs(next.y-prev.y)/Math.max(.001,next.t-prev.t),color=trailColor(speed)
     return [{t:p.t,color,d:`M${a.x*w},${a.y*h} C${x1},${y1} ${x2},${y2} ${p.x*w},${p.y*h}`}]
   }),[points,w,h])
   const rows=points.filter(p=>p.t<=time),last=rows.at(-1)
@@ -93,7 +94,7 @@ export function BarTrail({points,time,w,h,rep}:{points:readonly BarPoint[];time:
   const cursor=time-last.t<=.12&&(!rep||time<=rep.end)
   return <svg className="overlay" viewBox={`0 0 ${w} ${h}`} style={{pointerEvents:'none'}} aria-label="杠铃轨迹；缺失处断线">
     {[...layers].map(([color,ds])=><g key={color}><path d={ds.join(' ')} className="motionHalo" opacity={color.length>7?.2:1} vectorEffect="non-scaling-stroke"/><path d={ds.join(' ')} stroke={color} fill="none" strokeWidth="2.6" strokeLinecap="round" vectorEffect="non-scaling-stroke"/></g>)}
-    {rows.filter((p,i)=>(!i||p.start)&&(i===rows.length-1||rows[i+1].start)).map(p=><circle key={p.t} cx={p.x*w} cy={p.y*h} r={Math.max(1,w*.004)} fill="#ffb745"/>)}
-    {cursor&&<g stroke="#ffb745" fill="none">{last.r!=null&&<circle cx={last.x*w} cy={last.y*h} r={last.r*w} strokeWidth="1.5" vectorEffect="non-scaling-stroke"/>}<circle cx={last.x*w} cy={last.y*h} r={Math.max(2,w*.008)} fill="#ffb745"/></g>}
+    {rows.filter((p,i)=>(!i||p.start)&&(i===rows.length-1||rows[i+1].start)).map(p=><circle key={p.t} cx={p.x*w} cy={p.y*h} r={Math.max(1,w*.004)} fill="#FF9F0A"/>)}
+    {cursor&&<g stroke="#FF9F0A" fill="none">{last.r!=null&&<circle cx={last.x*w} cy={last.y*h} r={last.r*w} strokeWidth="1.5" vectorEffect="non-scaling-stroke"/>}<circle cx={last.x*w} cy={last.y*h} r={Math.max(2,w*.008)} fill="#FF9F0A"/></g>}
   </svg>
 }

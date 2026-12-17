@@ -1,5 +1,6 @@
 import type {MotionAlert} from './alerts'
 import type {Frame,Metric} from './engine'
+import {pro} from './palette.ts'
 
 export function activatePeak(event:{key?:string;stopPropagation:()=>void;preventDefault:()=>void},peak:number,seek:(t:number)=>void){
   if(event.key!=null&&event.key!==' '&&event.key!=='Enter')return
@@ -16,6 +17,6 @@ export function faultPins(alerts:readonly MotionAlert[],frames:readonly Frame[],
     const closest=[frames[l-1],frames[l]].filter(Boolean).sort((u,v)=>Math.abs(a.peak-u.t)-Math.abs(a.peak-v.t))[0]
     const value=closest&&Math.abs(closest.t-a.peak)<.08&&metric&&keys.includes(metric)?closest.values[metric]:null
     const label=short[a.code]??(a.code.includes('early-hip')?'臀先升':a.code.includes('setup')?'起始':a.code.includes('bar')?'杠漂':a.code.includes('extension')?'伸展':'复核')
-    return {alert:a,start:graphX(a.start),end:graphX(a.end),x:graphX(a.peak),y:value==null?9:94-.43*value,label,color:a.level==='warning'?'#FB7185':'#F59E0B'}
+    return {alert:a,start:graphX(a.start),end:graphX(a.end),x:graphX(a.peak),y:value==null?9:94-.43*value,label,color:a.level==='warning'?pro.warning:pro.notice}
   })
 }

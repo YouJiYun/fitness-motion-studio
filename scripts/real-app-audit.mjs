@@ -172,7 +172,7 @@ try{for(const phase of phases){
         try{for(const size of [{width:390,height:844},{width:1440,height:900}]){
           await p.setViewportSize(size);await scene();await calibrate(true);await p.locator('.sourceStage .trackingOverlay').waitFor()
           assert.ok(await sameSource.evaluate(v=>v===document.querySelector('.sourceStage video')))
-          const center=await g.locator('circle[fill="#ffb745"]').last().evaluate(n=>[n.cx.baseVal.value/n.ownerSVGElement.viewBox.baseVal.width,n.cy.baseVal.value/n.ownerSVGElement.viewBox.baseVal.height])
+          const center=await g.locator('circle[fill="#FF9F0A"]').last().evaluate(n=>[n.cx.baseVal.value/n.ownerSVGElement.viewBox.baseVal.width,n.cy.baseVal.value/n.ownerSVGElement.viewBox.baseVal.height])
           assert.ok(Math.hypot(center[0]-savedMark.x,center[1]-savedMark.y)<.0001)
           await viewport.scrollIntoViewIfNeeded();await shot('mark-'+size.width);await calibrate(false);await studio()
           assert.deepEqual((await db('review-state')).marks.at(-1),savedMark)

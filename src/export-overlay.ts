@@ -3,6 +3,7 @@ import {joints} from './sync.ts'
 import {spineColor,spineControl} from './trunk.ts'
 import type {AlertBarPoint,MotionAlert} from './alerts.ts'
 import type {Rect} from './export-layout.ts'
+import {pro} from './palette.ts'
 
 export const poseLinks=[[0,1],[1,2],[2,3],[3,7],[0,4],[4,5],[5,6],[6,8],[9,10],[11,12],[11,23],[12,24],[23,24],[11,13],[13,15],[12,14],[14,16],[15,17],[15,19],[15,21],[17,19],[16,18],[16,20],[16,22],[18,20],[23,25],[25,27],[24,26],[26,28],[27,29],[27,31],[29,31],[28,30],[28,32],[30,32]]
 const ids=[...new Set(poseLinks.flat())]
@@ -11,8 +12,8 @@ export const jointLabels={hip:'髋',knee:'膝',ankle:'踝',shoulder:'肩',elbow:
 type Palette=Record<keyof typeof jointLabels,string>
 type XY={x:number;y:number}
 type Ctx=CanvasRenderingContext2D
-const halo='#12202c',white='#F1F5F9',warning='#fb7185',notice='#fbbf24',tau=Math.PI*2
-const font='"Microsoft YaHei","PingFang SC",sans-serif'
+const halo='#121214',white=pro.ink,warning=pro.warning,notice=pro.notice,tau=Math.PI*2
+const font=pro.font
 const valid=(q:XY|undefined)=>!!q&&Number.isFinite(q.x)&&Number.isFinite(q.y)
 const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(v,hi))
 const segment=(c:Ctx,a:XY,b:XY,w:number,h:number)=>{c.moveTo(a.x*w,a.y*h);c.lineTo(b.x*w,b.y*h)}
@@ -71,17 +72,17 @@ function drawPose(c:Ctx,f:Frame,w:number,h:number,side:number,sideView:boolean,u
     const head=[7+side,8-side,0].find(show)
     if(head!=null)segment(c,nodes[4],p[head],w,h)
     stroke(c,color,1.6)
-    for(const q of nodes)dot(c,q.x*w,q.y*h,Math.max(w,h)*.0042,color,'#102231')
+    for(const q of nodes)dot(c,q.x*w,q.y*h,Math.max(w,h)*.0042,color,'#141418')
   }
-  for(const j of ids)if(show(j))dot(c,p[j].x*w,p[j].y*h,Math.max(w,h)*.0035,estimated(j)?undefined:white,estimated(j)?'#e4edf5':'#152728')
+  for(const j of ids)if(show(j))dot(c,p[j].x*w,p[j].y*h,Math.max(w,h)*.0035,estimated(j)?undefined:white,estimated(j)?'#EBEBF5':'#141418')
   for(const g of angleGlyphs(f,w,h,side,upper)){
     const color=hotColor(active,jointLabels[g.key])??palette[g.key]
     c.beginPath();c.arc(g.x,g.y,g.radius,g.a,g.a+g.delta,g.delta<0);stroke(c,color,g.size*.16)
-    c.beginPath();c.roundRect(g.lx,g.ly,g.bw,g.bh,g.size*.32);c.fillStyle='#11242b';c.fill();stroke(c,color,g.size*.07)
-    c.fillStyle=color;c.font=`${g.size}px ${font}`;c.fillText(g.label,g.lx+g.size*.28,g.ly+g.bh-g.size*.28)
+    c.beginPath();c.roundRect(g.lx,g.ly,g.bw,g.bh,g.size*.52);c.fillStyle=pro.capsule;c.fill();stroke(c,color,g.size*.06)
+    c.fillStyle=color;c.font=`600 ${g.size}px ${font}`;c.fillText(g.label,g.lx+g.size*.28,g.ly+g.bh-g.size*.28)
   }
 }
-const stops=[[0,249,115,22],[.1,250,204,21],[.35,34,211,238],[.65,74,222,128]]
+const stops=[[0,255,159,10],[.1,255,214,10],[.35,100,210,255],[.65,48,209,88]]
 export function trailColor(speed:number){
   let i=1
   while(i<stops.length-1&&speed>stops[i][0])i++
@@ -111,7 +112,7 @@ export function createOverlay(shot:Rect,points:readonly AlertBarPoint[],side:num
   function drawSegment(c:Ctx,i:number,alpha:number,showIsland:boolean){
     const s=segments[i],p=points[i]
     if(!s){
-      if(showIsland&&barValid(p))dot(c,p.x*w,p.y*h,Math.max(1,w*.004),'#ffb745')
+      if(showIsland&&barValid(p))dot(c,p.x*w,p.y*h,Math.max(1,w*.004),pro.notice)
       return
     }
     c.globalAlpha=alpha;c.beginPath();c.moveTo(s.x,s.y);c.bezierCurveTo(s.c1x,s.c1y,s.c2x,s.c2y,s.endX,s.endY)
@@ -132,8 +133,8 @@ export function createOverlay(shot:Rect,points:readonly AlertBarPoint[],side:num
       for(;i<points.length&&points[i].t<=t;i++)drawSegment(c,i,1,!segments[i+1]||points[i+1].t>t)
       const last=points[i-1]
       if(last&&barValid(last)&&t-last.t<=.12){
-        if(last.r!=null&&Number.isFinite(last.r)&&last.r>0)dot(c,last.x*w,last.y*h,last.r*w,undefined,'#ffb745')
-        dot(c,last.x*w,last.y*h,Math.max(2,w*.008),'#ffb745')
+        if(last.r!=null&&Number.isFinite(last.r)&&last.r>0)dot(c,last.x*w,last.y*h,last.r*w,undefined,pro.notice)
+        dot(c,last.x*w,last.y*h,Math.max(2,w*.008),pro.notice)
       }
     }finally{c.restore()}
   }

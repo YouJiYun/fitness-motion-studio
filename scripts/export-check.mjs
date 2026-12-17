@@ -76,7 +76,7 @@ try{
       cursor:pixel(gx+t/p.duration*gw,gy+4),back:pixel(gx+f.t/p.duration*gw+2,gy+gh*(1-22/180)),
       trail:pixel(shot.x+shot.w*.18,shot.y+shot.h*.3)}
   })
-  for(const [rgb,target] of [[inspect.peakA,[251,113,133]],[inspect.peakB,[251,191,36]]])assert.ok(rgb.every((v,i)=>Math.abs(v-target[i])<=25),`peak color: ${rgb}`)
+  for(const [rgb,target] of [[inspect.peakA,[255,69,58]],[inspect.peakB,[255,159,10]]])assert.ok(rgb.every((v,i)=>Math.abs(v-target[i])<=25),`peak color: ${rgb}`)
   assert.ok(inspect.cursor.every(x=>x>130));assert.ok(inspect.trail[0]>175&&inspect.trail[1]<180)
   for(const [mode,w,h] of [['portrait',720,1280],['landscape',1280,720]]){
     await page.getByRole('combobox').selectOption(mode)
@@ -119,7 +119,7 @@ try{
   await writeFile(markerClip,Uint8Array.from(qa.mp4))
   const markerRGB=execFileSync(ff,['-loglevel','error','-ss','0.3','-i',markerClip,'-frames:v','1','-f','rawvideo','-pix_fmt','rgb24','-'],{maxBuffer:5e6})
   const read=(x,y)=>[...markerRGB.subarray((720*y+x)*3,(720*y+x)*3+3)]
-  for(const [x,y,target] of [[184,1168,[251,113,133]],[429,1186,[251,191,36]]]){
+  for(const [x,y,target] of [[184,1168,[255,69,58]],[429,1186,[255,159,10]]]){
     const rgb=read(x,y);assert.ok(rgb.every((v,i)=>Math.abs(v-target[i])<42),`encoded peak at ${x},${y}: ${rgb}`)
   }
   let probes=0,unexpectedPost=0

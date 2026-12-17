@@ -68,7 +68,7 @@ export function ExportPanel(props:ExportPanelProps){
     {props.analysis?.busy?<div><p role="status">{props.analysis.label} · {props.analysis.percent}%</p><progress aria-label="分析进度" value={props.analysis.percent} max={100}/><button onClick={props.analysis.cancel}>取消分析</button></div>:
       props.analysis?.needed?<><p>此原片还没有姿态数据。分析完成后会按所选画幅自动导出。</p>{props.analysis.error&&<p role="alert">{props.analysis.error}</p>}<button onClick={analyzeAndExport}>一键分析并生成复盘视频</button></>:
       busy?<button type="button" onClick={()=>controller.current?.abort()}>取消导出</button>:
-      <button type="button" onClick={start} disabled={!(props.url||props.blob)||!(props.duration>0)}>生成分析视频</button>}
+      <button type="button" className="exportAction" onClick={start} disabled={!(props.url||props.blob)||!(props.duration>0)}>生成分析视频</button>}
     {busy&&<div><progress aria-label="合成进度" value={percent} max={100}/> {percent}%</div>}
     {note&&<p role={error?'alert':'status'}>{note}</p>}
     {file&&<><video className="exportPreview" aria-label="合成结果预览" src={file.url} controls playsInline preload="metadata"/><FileActions record={file.record} blob={file.blob} url={file.url} name={file.name} openLibrary={props.openLibrary} deleted={()=>{setFile(null);clear();setNote('成品已删除，原片和复盘不受影响。')}}/></>}

@@ -1,4 +1,5 @@
 import {includedAngle,visible,type Frame,type Point} from './engine.ts'
+import {pro} from './palette.ts'
 import {backSection,equivalentAngle,facingOf,netRatio,type Back,type XY} from './spine.ts'
 
 const profile=(ds:number[]|null|undefined)=>ds?.length===9&&ds.every(d=>Number.isFinite(d)&&d>=0)
@@ -10,7 +11,7 @@ export function spineControl(nodes:XY[]):XY{
   return {x:2*nodes[2].x-(nodes[0].x+nodes[4].x)/2,y:2*nodes[2].y-(nodes[0].y+nodes[4].y)/2}
 }
 export function spineColor(f:Frame|undefined,backAlert:boolean){
-  return backAlert&&f?.spineCalibrated&&Number.isFinite(f.backAngle)?'#FB7185':'#38BDF8'
+  return backAlert&&f?.spineCalibrated&&Number.isFinite(f.backAngle)?pro.warning:pro.spine
 }
 
 export function backAt(rows:Back[],t:number){

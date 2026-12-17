@@ -42,7 +42,7 @@ try{
   const initial=await library()
   assert.deepEqual(initial.items,[]);assert.equal(initial.directory,join(work,'exports'))
   ctx=await chromium.launchPersistentContext(join(run,'profile'),{executablePath:process.env.CHROMIUM_PATH||'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-    headless:true,viewport:{width:1440,height:940},locale:'zh-CN',acceptDownloads:true,downloadsPath:join(run,'scratch'),serviceWorkers:'block',
+    headless:true,viewport:{width:1440,height:960},locale:'zh-CN',acceptDownloads:true,downloadsPath:join(run,'scratch'),serviceWorkers:'block',
     args:['--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required','--disable-background-networking']})
   await ctx.route('**/*',r=>!/^https?:/.test(r.request().url())||new URL(r.request().url()).origin===origin?r.continue():r.abort())
   const page=ctx.pages()[0], btn=n=>page.getByRole('button',{name:n,exact:true}), sourceVideo=page.locator('.sourceStage video')
